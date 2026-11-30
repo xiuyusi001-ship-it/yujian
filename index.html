@@ -1064,6 +1064,10 @@
             box-shadow: 0 6px 16px rgba(232, 126, 77, 0.35);
         }
 
+        @keyframes iconShimmer {
+            100% { transform: translateX(100%); }
+        }
+
         .bookmark-name {
             font-size: 17px;
             
@@ -6926,6 +6930,7 @@ window.deleteLink = function() {
         // V6: automatic icons use only our Worker; user-defined icons remain separate.
         const ICON_ENDPOINT = 'https://yujian-icons.xiuyusi001.workers.dev/favicon?domain=';
         const ICON_TTL = 90 * 86400000;
+        const ICON_RETRY_DELAYS = [1500, 4000, 10000, 30000];
         const iconMemory = new Map(), iconPending = new Map(), iconFailures = new Map(), iconQueue = [];
         let iconRunning = 0, iconEpoch = 0, iconRetryTimer;
         const iconDB = new Promise(resolve => {
@@ -6983,13 +6988,15 @@ window.deleteLink = function() {
             const task = queueIcon(async () => {
                 if (epoch !== iconEpoch) return null;
                 if (!navigator.onLine && !spec.custom) return null;
-                const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 20000);
-                let value = null, delay = 60000;
+                const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 8000);
+                let value = null, delay = 2500;
                 try {
                     const res = await fetch(spec.src, {signal:controller.signal, credentials:'omit', referrerPolicy:'no-referrer', cache:'no-cache'});
                     if (res.status === 404) delay = 3600000;
+                    else if (res.status === 429) delay = 15000;
+                    else if (!res.ok) delay = 5000;
                     if (res.ok) { const blob = await res.blob(); if (await validBlob(blob)) value = {blob,time:Date.now()}; }
-                } catch(e) {} finally { clearTimeout(timer); }
+                } catch(e) { delay = 2500; } finally { clearTimeout(timer); }
                 // Only explicit custom URLs may use ordinary image loading when CORS is unavailable.
                 if (!value && spec.custom && await decodeIcon(spec.src)) value = {src:spec.src,time:Date.now()};
                 if (epoch !== iconEpoch) return null;
@@ -7008,9 +7015,27 @@ window.deleteLink = function() {
             if ((iconFailures.get(spec.key)||0) > Date.now()) return null;
             return requestIcon(spec,epoch);
         }
+        function paintIconLoading(div) {
+            const box = document.createElement('div');
+            box.style.cssText='width:18px;height:18px;border-radius:5px;background:rgba(128,128,128,.14);position:relative;overflow:hidden;';
+            const bar = document.createElement('div');
+            bar.style.cssText='position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.55),rgba(255,255,255,0));animation:iconShimmer 1.2s infinite;';
+            box.appendChild(bar); div.replaceChildren(box); div.dataset.iconStatus = 'loading';
+        }
         function paintIconFallback(div) {
-            const i = document.createElement('i'); i.className = 'fas fa-globe'; i.style.cssText='font-size:16px;color:var(--text-color);opacity:.55'; div.replaceChildren(i);
+            const i = document.createElement('i'); i.className = 'fas fa-globe'; i.style.cssText='font-size:16px;color:var(--text-color);opacity:.45'; div.replaceChildren(i);
             div.dataset.iconStatus = 'failed';
+        }
+        function scheduleIconRetry(div, delay, force = false) {
+            clearTimeout(div._iconRetryTimer);
+            div._iconRetryTimer = setTimeout(() => {
+                if (!div.isConnected) return;
+                const spec = iconSpec(div); if (!spec) return;
+                if (force) iconFailures.delete(spec.key);
+                if (!force && (iconFailures.get(spec.key) || 0) > Date.now()) return;
+                delete div.dataset.iconStarted;
+                loadBookmarkIcon(div);
+            }, delay);
         }
         async function paintIcon(div,value,epoch,attempt) {
             const src = value.blob ? URL.createObjectURL(value.blob) : value.src;
@@ -7022,22 +7047,49 @@ window.deleteLink = function() {
         }
         async function loadBookmarkIcon(div) {
             if(div.dataset.iconStarted) return;
-            div.dataset.iconStarted='1'; div.dataset.iconStatus='loading';
+            div.dataset.iconStarted='1';
             const epoch=iconEpoch, attempt=String(Number(div.dataset.iconAttempt||0)+1); div.dataset.iconAttempt=attempt;
             const spec=iconSpec(div);
             const current=()=>epoch===iconEpoch && div.dataset.iconAttempt===attempt && div.isConnected;
+            const failCount=Number(div.dataset.iconFailCount||0);
+            if (!spec) { paintIconFallback(div); return; }
+            if (!iconMemory.has(spec.key)) paintIconLoading(div);
             try {
-                let value=spec && await resolveIcon(spec,epoch);
+                let value=await resolveIcon(spec,epoch);
                 if(!current()) return;
                 let painted=value && await paintIcon(div,value,epoch,attempt);
-                if (!painted && value && spec && current()) { iconMemory.delete(spec.key); value=await requestIcon(spec,epoch); painted=value && await paintIcon(div,value,epoch,attempt); }
+                if (!painted && value && current()) { iconMemory.delete(spec.key); value=await requestIcon(spec,epoch); painted=value && await paintIcon(div,value,epoch,attempt); }
                 if(!current()) return;
-                if(!painted) { paintIconFallback(div); if(spec && !iconFailures.has(spec.key)) iconFailures.set(spec.key,Date.now()+60000); return; }
+                if(!painted) {
+                    const nextFail = failCount + 1;
+                    div.dataset.iconFailCount = String(nextFail);
+                    const retryDelay = ICON_RETRY_DELAYS[Math.min(nextFail - 1, ICON_RETRY_DELAYS.length - 1)];
+                    if (nextFail < 3) {
+                        paintIconLoading(div);
+                        scheduleIconRetry(div, retryDelay, true);
+                    } else {
+                        paintIconFallback(div);
+                        scheduleIconRetry(div, retryDelay, true);
+                    }
+                    return;
+                }
+                div.dataset.iconFailCount = '0';
                 // Stale-while-revalidate: keep the displayed image until a replacement succeeds.
                 if(Date.now()-value.time>ICON_TTL && (iconFailures.get(spec.key)||0)<=Date.now()) {
                     const fresh=await requestIcon(spec,epoch); if(fresh && current()) await paintIcon(div,fresh,epoch,attempt);
                 }
-            } catch(e) { if(current()) paintIconFallback(div); }
+            } catch(e) {
+                if(current()) {
+                    const nextFail = failCount + 1;
+                    div.dataset.iconFailCount = String(nextFail);
+                    if (nextFail < 3) {
+                        paintIconLoading(div);
+                        scheduleIconRetry(div, ICON_RETRY_DELAYS[Math.min(nextFail - 1, ICON_RETRY_DELAYS.length - 1)], true);
+                    } else {
+                        paintIconFallback(div);
+                    }
+                }
+            }
         }
         function retryVisibleIcons(force=false) {
             if(!navigator.onLine) return;
