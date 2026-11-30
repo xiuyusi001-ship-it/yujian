@@ -399,21 +399,11 @@
             animation: scanLine 3s linear infinite;
         }
 
-
         /* 皮肤装饰层动画 */
-        @keyframes pixelMove {
-            0% { background-position: 0 0; }
-            100% { background-position: 40px 40px; }
-        }
 
         @keyframes scanLine {
             0% { left: -100%; }
             100% { left: 100%; }
-        }
-
-        @keyframes nebulaPulse {
-            0%, 100% { opacity: 0.3; transform: scale(1); }
-            50% { opacity: 0.5; transform: scale(1.02); }
         }
 
         /* 标题样式 */
@@ -1413,7 +1403,6 @@
             opacity: 0.8;
         }
 
-
         /* 颜色选择器 */
         .color-picker-container {
             display: flex;
@@ -1734,172 +1723,7 @@
             border: 2px solid #ddd;
         }
 
-        /* 图片搜索模态框样式 */
-        .image-search-modal-content {
-            background: #f8f8f5;
-            border-radius: 18px;
-            padding: 24px;
-            width: 92%;
-            max-width: 920px;
-            box-shadow: 0 24px 70px rgba(0, 0, 0, 0.28);
-            color: #333;
-            max-height: 88vh;
-            overflow-y: auto;
-            border: 1px solid rgba(0,0,0,0.04);
-        }
-
-        .image-search-grid {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 16px;
-            align-items: start;
-        }
-
-        .image-upload-card,
-        .image-url-card {
-            background: #fff;
-            border-radius: 14px;
-            padding: 18px 20px;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
-            border: 1px solid rgba(0,0,0,0.05);
-        }
-
-        .image-upload-card h3,
-        .image-url-card h3 {
-            font-size: 15px;
-            margin-bottom: 12px;
-            color: #333;
-            font-weight: 600;
-        }
-
-        .image-upload-card {
-            display: flex;
-            gap: 20px;
-            align-items: flex-start;
-        }
-
-        .upload-section {
-            flex: 1;
-            min-width: 0;
-        }
-
-        .preview-section {
-            flex: 0 0 180px;
-        }
-
-        .image-url-grid {
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-        }
-
-        .image-search-engines {
-            grid-template-columns: repeat(4, 1fr);
-        }
-
-        @media (max-width: 820px) {
-            .image-upload-card {
-                flex-direction: column;
-            }
-            .preview-section {
-                flex: 1;
-                width: 100%;
-            }
-            .image-search-modal-content {
-                max-width: 96vw;
-            }
-            .image-search-engines {
-                grid-template-columns: repeat(3, 1fr);
-            }
-        }
-
-        .image-upload-area {
-            border: 2px dashed #ddd;
-            border-radius: 12px;
-            padding: 30px 20px;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.3s;
-            margin-bottom: 15px;
-            background: #f9f9f9;
-        }
-
-        .image-upload-area:hover {
-            border-color: var(--primary-color);
-            background: #f0f0f0;
-        }
-
-        .image-upload-area.dragover {
-            border-color: var(--primary-color);
-            background: #e8f0fe;
-        }
-
-        .image-upload-icon {
-            font-size: 40px;
-            color: #666;
-            margin-bottom: 12px;
-        }
-
-        .image-preview-container {
-            text-align: center;
-            margin-bottom: 15px;
-        }
-
-        .image-preview {
-            max-width: 200px;
-            max-height: 150px;
-            border-radius: 8px;
-            border: 2px solid #ddd;
-            display: none;
-        }
-
-        .image-search-engines {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 12px;
-            margin: 15px 0;
-        }
-
-        .image-search-engine {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 12px 8px;
-            border-radius: 10px;
-            cursor: pointer;
-            transition: all 0.2s;
-            border: 2px solid transparent;
-            background: #f5f5f5;
-        }
-
-        .image-search-engine:hover {
-            background: #e8e8e8;
-            transform: translateY(-2px);
-        }
-
-        .image-search-engine.selected {
-            border-color: var(--primary-color);
-            background: rgba(102, 126, 234, 0.1);
-        }
-
-        .image-search-engine-icon {
-            font-size: 22px;
-            margin-bottom: 6px;
-            height: 28px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .image-search-engine-name {
-            font-size: 12px;
-            font-weight: 500;
-        }
-
-        .image-search-url-input {
-            margin-top: 12px;
-            display: none;
-        }
+        
 
         /* 动画关键帧 */
         @keyframes fadeIn {
@@ -1910,16 +1734,6 @@
         @keyframes fadeInUp {
             from { opacity: 0; transform: translateY(10px); }
             to { opacity: 1; transform: translateY(0); }
-        }
-
-        @keyframes dragPulse {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.05); }
-            100% { transform: scale(1); }
-        }
-
-        .dragging-pulse {
-            animation: dragPulse 1s infinite;
         }
 
         /* 确认对话框 */
@@ -2169,10 +1983,6 @@
                 transform: translateX(-50%);
             }
             
-            .bookmarks-grid {
-                grid-template-columns: repeat(4, 1fr);
-            }
-            
             .categories-container {
                 gap: 6px;
             }
@@ -2180,14 +1990,6 @@
             .category-btn {
                 padding: 6px 14px;
                 font-size: 13px;
-            }
-            
-            .font-selector {
-                grid-template-columns: repeat(3, 1fr);
-            }
-
-            .image-search-engines {
-                grid-template-columns: repeat(3, 1fr);
             }
             
             .title-input-row {
@@ -2212,12 +2014,7 @@
             .container {
                 padding-top: 12%; /* 手机端调整 */
             }
-
-            .skin-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
         }
-
 
         @media (max-width: 768px) {
             .bookmarks-grid {
@@ -2238,10 +2035,6 @@
             }
             
             .font-selector {
-                grid-template-columns: repeat(2, 1fr);
-            }
-
-            .image-search-engines {
                 grid-template-columns: repeat(2, 1fr);
             }
         }
@@ -2303,10 +2096,6 @@
             }
             
             .font-selector {
-                grid-template-columns: repeat(2, 1fr);
-            }
-
-            .image-search-engines {
                 grid-template-columns: repeat(2, 1fr);
             }
         }
@@ -2496,6 +2285,9 @@
             background: #5d4037 !important;
             color: #fff !important;
         }
+
+        
+
         /* ✅ 唯一正确的胶囊按钮样式 */
         .current-engine {
             display: flex;
@@ -2822,21 +2614,6 @@ input:checked + .slider:before { transform: translateX(18px); }
     pointer-events: auto;
 }
 
-/* --- 2. 核心修复：自动隐藏模式的样式 --- */
-/* 当按钮带有 .auto-hide 类名时，将其缩小并隐藏 */
-#settingsBtn.auto-hide {
-    opacity: 0 !important;
-    transform: scale(0.4) rotate(-90deg) !important;
-    pointer-events: none !important; /* 隐藏时不能被点到 */
-}
-
-/* 菜单打开时，强行保持显示（优先级最高） */
-#settingsBtn.menu-open {
-    opacity: 1 !important;
-    transform: scale(1) !important;
-    pointer-events: auto !important;
-}
-
 /* ================= [CSS] 侧边社区重写版 (完美排版) ================= */
 
         /* --- 1. 侧边抽屉容器 (白底黑字) --- */
@@ -2912,7 +2689,6 @@ input:checked + .slider:before { transform: translateX(18px); }
         }
         .comm-close:hover { opacity: 1; transform: rotate(90deg); }
 
-
         /* --- 3. 分类导航 (修复小标签占满一行) --- */
         .comm-cats { 
             padding: 15px 20px; 
@@ -2975,6 +2751,7 @@ input:checked + .slider:before { transform: translateX(18px); }
 
         .comm-list { flex: 1; overflow-y: auto; padding: 20px; background: #fff; }
         
+
 .comm-card { 
     background: #f8f9fa; 
     padding: 8px 12px;     /* 核心：减小内边距，卡片会变扁平、变窄 */
@@ -3036,32 +2813,7 @@ input:checked + .slider:before { transform: translateX(18px); }
     transition: right 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s; 
 }
 
-/* 状态 A：开启“自动隐藏”模式 (缩进) */
-.trigger-btn.auto-hide-mode {
-    right: -35px; /* 缩进到只留一根线 */
-    opacity: 0.4;
-}
-
-/* 状态 B：感应模式下，鼠标靠近时“滑出” */
-.trigger-btn.auto-hide-mode.show {
-    right: 0;
-    opacity: 1;
-}
-
 /* ================= 修复分类和弹窗样式 ================= */
-        
-        /* 1. 确保分类容器可见 */
-        .categories-container {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 10px;
-            margin-bottom: 15px;
-            width: 100%;
-            min-height: 45px; /* 防止没有分类时高度为0 */
-            z-index: 10;
-            position: relative;
-        }
 
         /* 2. 弹窗按钮样式优化 */
         .form-actions {
@@ -3193,17 +2945,12 @@ input:checked + .slider:before { transform: translateX(18px); }
     font-weight: 900 !important; /* FontAwesome 实心图标 */
 }        
 
-/* 1. 当开启“隐藏社区按钮”时，默认将按钮缩进到边缘外（留出4px感应） */
-html.comm-auto-hide #triggerBtn { 
-    right: -39px !important; /* 缩进 36px，外面只露出一根细线 */
-    opacity: 0.4;            /* 隐藏时半透明，防止视觉干扰 */
-    transform: translateY(-50%) scale(1) !important; /* 保持缩放正常 */
-}
-
-/* 2. 当鼠标靠近边缘，JS 加上了 .show 类名时，平滑弹回原位 */
-html.comm-auto-hide #triggerBtn.show { 
-    right: 0 !important;
-    opacity: 1 !important;
+/* 隐藏社区入口：完全隐藏，不响应边缘感应。 */
+html.comm-auto-hide #triggerBtn {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    transition: none !important;
 }
 
 /* 3. 强化过渡动画：解决“闪烁”问题的核心是平滑的动画，而不是 transition: none */
@@ -3235,20 +2982,12 @@ html.fab-auto-hide #settingsBtn.menu-open, html.fab-auto-hide #settingsBtn.confi
 </head>
 <body>
 <script>
-    (function() {
-        // 1. 立即读取自动隐藏设置
-        const isAuto = localStorage.getItem('cfg_commAutoHide') === 'true';
-        if (isAuto) {
-            // 2. 瞬间给最外层加上类名，配合上面的 CSS 达到零延迟隐藏
-            document.documentElement.classList.add('comm-auto-hide');
-        }
-    })();
-</script>
-<script>
 
         (function() {
             try {
-                var localData = localStorage.getItem('navPageData');
+                var activeUser = AV.User.current();
+                var expectedOwner = String(activeUser?.id || 'guest');
+                var localData = (localStorage.getItem('navCacheOwner') || 'guest') === expectedOwner ? localStorage.getItem('navPageData') : null;
                 if (localData) {
                     var data = JSON.parse(localData);
                     var settings = data.settings;
@@ -3740,6 +3479,9 @@ html.fab-auto-hide #settingsBtn.menu-open, html.fab-auto-hide #settingsBtn.confi
                     <i class="fas fa-download"></i> 导出数据到TXT文件
                 </button>
                 <small style="color: #666; display: block; margin-top: 10px;">导出格式：分类名称 + 网站名称 | 网址，方便编辑</small>
+                <button type="button" class="btn btn-secondary" id="exportFullJson" style="width:100%;margin-top:10px">导出完整 JSON 备份</button>
+                <button type="button" class="btn btn-secondary" id="restoreFullJson" style="width:100%;margin-top:8px">恢复完整 JSON 备份（替换）</button>
+                <input type="file" id="fullJsonInput" accept=".json,application/json" hidden>
             </div>
             <div class="form-group">
                 <label class="form-label">导入数据</label>
@@ -4003,33 +3745,7 @@ html.fab-auto-hide #settingsBtn.menu-open, html.fab-auto-hide #settingsBtn.confi
             }
         ];
 
-        // 图片搜索引擎数据
-        const imageSearchEnginesData = {
-            baidu: {
-                name: '百度识图',
-                icon: 'fas fa-paw',
-                url: 'https://graph.baidu.com/upload?from=pc',
-                method: 'redirect'
-            },
-            google: {
-                name: '谷歌搜图',
-                icon: 'fab fa-google',
-                url: 'https://images.google.com/searchbyimage?image_url=',
-                method: 'url'
-            },
-            bing: {
-                name: '必应搜图',
-                icon: 'fab fa-microsoft',
-                url: 'https://www.bing.com/images/search?q=imgurl:',
-                method: 'url'
-            },
-            yandex: {
-                name: 'Yandex搜图',
-                icon: 'fab fa-yandex',
-                url: 'https://yandex.com/images/search?url=',
-                method: 'url'
-            }
-        };
+        
         
         // 初始数据 - 修改默认皮肤为青橙影调
         const initialData = {
@@ -4043,215 +3759,22 @@ html.fab-auto-hide #settingsBtn.menu-open, html.fab-auto-hide #settingsBtn.confi
                 { id: 7, name: 'AI ', order: 7 },
                 { id: 8, name: '趣站', order: 8 },
             ],
-            bookmarks: [
-                // === 1. 影音 (24个) ===
-                { id: 1, name: '哔哩哔哩', url: 'https://www.bilibili.com', categoryId: 1, order: 1 },
-                { id: 2, name: 'YouTube', url: 'https://www.youtube.com', categoryId: 1, order: 2 },
-                { id: 3, name: '爱奇艺', url: 'https://www.iqiyi.com', categoryId: 1, order: 3 },
-                { id: 4, name: '腾讯视频', url: 'https://v.qq.com', categoryId: 1, order: 4 },
-                { id: 5, name: '芒果TV', url: 'https://www.mgtv.com', categoryId: 1, order: 5 },
-                { id: 6, name: '优酷', url: 'https://www.youku.com', categoryId: 1, order: 6 },
-                { id: 7, name: 'Netflix', url: 'https://www.netflix.com', categoryId: 1, order: 7 },
-                { id: 8, name: 'AcFun', url: 'https://www.acfun.cn', categoryId: 1, order: 8 },
-                { id: 9, name: '网易云', url: 'https://music.163.com', categoryId: 1, order: 9 },
-                { id: 10, name: 'QQ音乐', url: 'https://y.qq.com', categoryId: 1, order: 10 },
-                { id: 11, name: '汽水音乐', url: 'https://music.qishui.com', categoryId: 1, order: 11 },
-                { id: 12, name: 'Spotify', url: 'https://open.spotify.com', categoryId: 1, order: 12 },
-                { id: 13, name: '抖音', url: 'https://www.douyin.com', categoryId: 1, order: 13 },
-                { id: 14, name: 'TikTok', url: 'https://www.tiktok.com', categoryId: 1, order: 14 },
-                { id: 15, name: '西瓜视频', url: 'https://www.ixigua.com', categoryId: 1, order: 15 },
-                { id: 16, name: '喜马拉雅', url: 'https://www.ximalaya.com', categoryId: 1, order: 16 },
-                { id: 17, name: '蜻蜓FM', url: 'https://www.qingting.fm', categoryId: 1, order: 17 },
-                { id: 18, name: '猫耳FM', url: 'https://www.missevan.com', categoryId: 1, order: 18 },
-                { id: 19, name: '斗鱼直播', url: 'https://www.douyu.com', categoryId: 1, order: 19 },
-                { id: 20, name: '虎牙直播', url: 'https://www.huya.com', categoryId: 1, order: 20 },
-                { id: 21, name: 'Twitch', url: 'https://www.twitch.tv', categoryId: 1, order: 21 },
-                { id: 22, name: '豆瓣电影', url: 'https://movie.douban.com', categoryId: 1, order: 22 },
-                { id: 23, name: 'IMDb', url: 'https://www.imdb.com', categoryId: 1, order: 23 },
-                { id: 24, name: '人人视频', url: 'https://www.rr.tv', categoryId: 1, order: 24 },
-
-                // === 2. 购物 (24个) ===
-                { id: 25, name: '淘宝', url: 'https://www.taobao.com', categoryId: 2, order: 1 },
-                { id: 26, name: '京东', url: 'https://www.jd.com', categoryId: 2, order: 2 },
-                { id: 27, name: '天猫', url: 'https://www.tmall.com', categoryId: 2, order: 3 },
-                { id: 28, name: '拼多多', url: 'https://www.pinduoduo.com', categoryId: 2, order: 4 },
-                { id: 29, name: '什么值得买', url: 'https://www.smzdm.com', categoryId: 2, order: 5 },
-                { id: 30, name: '唯品会', url: 'https://www.vip.com', categoryId: 2, order: 6 },
-                { id: 31, name: '亚马逊', url: 'https://www.amazon.cn', categoryId: 2, order: 7 },
-                { id: 32, name: '闲鱼', url: 'https://www.goofish.com', categoryId: 2, order: 8 },
-                { id: 33, name: '得物', url: 'https://www.dewu.com', categoryId: 2, order: 9 },
-                { id: 34, name: '网易严选', url: 'https://you.163.com', categoryId: 2, order: 10 },
-                { id: 35, name: '小米商城', url: 'https://www.mi.com', categoryId: 2, order: 11 },
-                { id: 36, name: '华为商城', url: 'https://www.vmall.com', categoryId: 2, order: 12 },
-                { id: 37, name: 'Apple', url: 'https://www.apple.com.cn', categoryId: 2, order: 13 },
-                { id: 38, name: '12306', url: 'https://www.12306.cn', categoryId: 2, order: 14 },
-                { id: 39, name: '携程旅行', url: 'https://www.ctrip.com', categoryId: 2, order: 15 },
-                { id: 40, name: '飞猪', url: 'https://www.fliggy.com', categoryId: 2, order: 16 },
-                { id: 41, name: '去哪儿', url: 'https://www.qunar.com', categoryId: 2, order: 17 },
-                { id: 42, name: '同程旅行', url: 'https://www.ly.com', categoryId: 2, order: 18 },
-                { id: 43, name: '马蜂窝', url: 'https://www.mafengwo.cn', categoryId: 2, order: 19 },
-                { id: 44, name: 'Airbnb', url: 'https://www.airbnb.cn', categoryId: 2, order: 20 },
-                { id: 45, name: '宜家', url: 'https://www.ikea.cn', categoryId: 2, order: 21 },
-                { id: 46, name: '耐克', url: 'https://www.nike.com.cn', categoryId: 2, order: 22 },
-                { id: 47, name: '优衣库', url: 'https://www.uniqlo.cn', categoryId: 2, order: 23 },
-                { id: 48, name: '当当网', url: 'https://www.dangdang.com', categoryId: 2, order: 24 },
-
-                // === 3. 资讯 (24个) ===
-                { id: 49, name: '今日头条', url: 'https://www.toutiao.com', categoryId: 3, order: 1 },
-                { id: 50, name: '新浪微博', url: 'https://weibo.com', categoryId: 3, order: 2 },
-                { id: 51, name: '人民日报', url: 'http://www.people.com.cn', categoryId: 3, order: 3 },
-                { id: 52, name: '澎湃新闻', url: 'https://www.thepaper.cn', categoryId: 3, order: 4 },
-                { id: 53, name: '腾讯新闻', url: 'https://news.qq.com', categoryId: 3, order: 5 },
-                { id: 54, name: '新浪新闻', url: 'https://news.sina.com.cn', categoryId: 3, order: 6 },
-                { id: 55, name: '凤凰网', url: 'https://www.ifeng.com', categoryId: 3, order: 7 },
-                { id: 56, name: '观察者网', url: 'https://www.guancha.cn', categoryId: 3, order: 8 },
-                { id: 57, name: '36氪', url: 'https://36kr.com', categoryId: 3, order: 9 },
-                { id: 58, name: '虎嗅', url: 'https://www.huxiu.com', categoryId: 3, order: 10 },
-                { id: 59, name: '少数派', url: 'https://sspai.com', categoryId: 3, order: 11 },
-                { id: 60, name: 'IT之家', url: 'https://www.ithome.com', categoryId: 3, order: 12 },
-                { id: 61, name: '知乎', url: 'https://www.zhihu.com', categoryId: 3, order: 13 },
-                { id: 62, name: '财新网', url: 'https://www.caixin.com', categoryId: 3, order: 14 },
-                { id: 63, name: '雪球', url: 'https://xueqiu.com', categoryId: 3, order: 15 },
-                { id: 64, name: '东方财富', url: 'https://www.eastmoney.com', categoryId: 3, order: 16 },
-                { id: 65, name: '华尔街见闻', url: 'https://wallstreetcn.com', categoryId: 3, order: 17 },
-                { id: 66, name: '界面新闻', url: 'https://www.jiemian.com', categoryId: 3, order: 18 },
-                { id: 67, name: '机核网', url: 'https://www.gcores.com', categoryId: 3, order: 19 },
-                { id: 68, name: '游民星空', url: 'https://www.gamersky.com', categoryId: 3, order: 20 },
-                { id: 69, name: '3DM', url: 'https://www.3dmgame.com', categoryId: 3, order: 21 },
-                { id: 70, name: 'CSDN', url: 'https://www.csdn.net', categoryId: 3, order: 22 },
-                { id: 71, name: '掘金', url: 'https://juejin.cn', categoryId: 3, order: 23 },
-                { id: 72, name: 'InfoQ', url: 'https://www.infoq.cn', categoryId: 3, order: 24 },
-
-                // === 4. 社交 (24个) ===
-                { id: 73, name: '微信网页', url: 'https://wx.qq.com', categoryId: 4, order: 1 },
-                { id: 74, name: 'QQ', url: 'https://im.qq.com', categoryId: 4, order: 2 },
-                { id: 75, name: '小红书', url: 'https://www.xiaohongshu.com', categoryId: 4, order: 3 },
-                { id: 76, name: '豆瓣', url: 'https://www.douban.com', categoryId: 4, order: 4 },
-                { id: 77, name: '百度贴吧', url: 'https://tieba.baidu.com', categoryId: 4, order: 5 },
-                { id: 78, name: '酷安', url: 'https://www.coolapk.com', categoryId: 4, order: 6 },
-                { id: 79, name: 'Twitter', url: 'https://twitter.com', categoryId: 4, order: 7 },
-                { id: 80, name: 'Facebook', url: 'https://www.facebook.com', categoryId: 4, order: 8 },
-                { id: 81, name: 'Instagram', url: 'https://www.instagram.com', categoryId: 4, order: 9 },
-                { id: 82, name: 'Telegram', url: 'https://web.telegram.org', categoryId: 4, order: 10 },
-                { id: 83, name: 'Discord', url: 'https://discord.com', categoryId: 4, order: 11 },
-                { id: 84, name: 'Reddit', url: 'https://www.reddit.com', categoryId: 4, order: 12 },
-                { id: 85, name: 'LinkedIn', url: 'https://www.linkedin.com', categoryId: 4, order: 13 },
-                { id: 86, name: '脉脉', url: 'https://maimai.cn', categoryId: 4, order: 14 },
-                { id: 87, name: 'V2EX', url: 'https://www.v2ex.com', categoryId: 4, order: 15 },
-                { id: 88, name: 'Soul', url: 'https://www.soulapp.cn', categoryId: 4, order: 16 },
-                { id: 89, name: 'Pinterest', url: 'https://www.pinterest.com', categoryId: 4, order: 17 },
-                { id: 90, name: 'Tumblr', url: 'https://www.tumblr.com', categoryId: 4, order: 18 },
-                { id: 91, name: 'WhatsApp', url: 'https://web.whatsapp.com', categoryId: 4, order: 19 },
-                { id: 92, name: 'Slack', url: 'https://slack.com', categoryId: 4, order: 20 },
-                { id: 93, name: 'Teams', url: 'https://www.microsoft.com/teams', categoryId: 4, order: 21 },
-                { id: 94, name: 'Skype', url: 'https://www.skype.com', categoryId: 4, order: 22 },
-                { id: 95, name: 'Steam', url: 'https://store.steampowered.com', categoryId: 4, order: 23 },
-                { id: 96, name: 'TapTap', url: 'https://www.taptap.cn', categoryId: 4, order: 24 },
-
-                // === 5. 生活 (24个) ===
-                { id: 97, name: '美团', url: 'https://www.meituan.com', categoryId: 5, order: 1 },
-                { id: 98, name: '饿了么', url: 'https://h5.ele.me', categoryId: 5, order: 2 },
-                { id: 99, name: '大众点评', url: 'https://www.dianping.com', categoryId: 5, order: 3 },
-                { id: 100, name: '高德地图', url: 'https://www.amap.com', categoryId: 5, order: 4 },
-                { id: 101, name: '百度地图', url: 'https://map.baidu.com', categoryId: 5, order: 5 },
-                { id: 102, name: '腾讯地图', url: 'https://map.qq.com', categoryId: 5, order: 6 },
-                { id: 103, name: '天气预报', url: 'https://weather.com.cn', categoryId: 5, order: 7 },
-                { id: 104, name: '万年历', url: 'https://wannianli.tianqi.com', categoryId: 5, order: 8 },
-                { id: 105, name: '下厨房', url: 'https://www.xiachufang.com', categoryId: 5, order: 9 },
-                { id: 106, name: '快递100', url: 'https://www.kuaidi100.com', categoryId: 5, order: 10 },
-                { id: 107, name: '贝壳找房', url: 'https://www.ke.com', categoryId: 5, order: 11 },
-                { id: 108, name: '安居客', url: 'https://www.anjuke.com', categoryId: 5, order: 12 },
-                { id: 109, name: '房天下', url: 'https://www.fang.com', categoryId: 5, order: 13 },
-                { id: 110, name: '58同城', url: 'https://www.58.com', categoryId: 5, order: 14 },
-                { id: 111, name: '赶集网', url: 'https://www.ganji.com', categoryId: 5, order: 15 },
-                { id: 112, name: '中国邮政', url: 'https://www.chinapost.com.cn', categoryId: 5, order: 16 },
-                { id: 113, name: '中国移动', url: 'https://www.10086.cn', categoryId: 5, order: 17 },
-                { id: 114, name: '中国联通', url: 'http://www.10010.com', categoryId: 5, order: 18 },
-                { id: 115, name: '中国电信', url: 'http://www.189.cn', categoryId: 5, order: 19 },
-                { id: 116, name: '必应翻译', url: 'https://cn.bing.com/translator', categoryId: 5, order: 20 },
-                { id: 117, name: '维基百科', url: 'https://zh.wikipedia.org', categoryId: 5, order: 21 },
-                { id: 118, name: 'Booking', url: 'https://www.booking.com', categoryId: 5, order: 22 },
-                { id: 119, name: 'Agoda', url: 'https://www.agoda.com', categoryId: 5, order: 23 },
-                { id: 120, name: 'TripAdvisor', url: 'https://www.tripadvisor.cn', categoryId: 5, order: 24 },
-
-                // === 6. 办公 (24个) ===
-                { id: 121, name: '百度网盘', url: 'https://pan.baidu.com', categoryId: 6, order: 1 },
-                { id: 122, name: '阿里云盘', url: 'https://www.aliyundrive.com', categoryId: 6, order: 2 },
-                { id: 123, name: '夸克网盘', url: 'https://pan.quark.cn', categoryId: 6, order: 3 },
-                { id: 124, name: '蓝奏云', url: 'https://www.lanzou.com', categoryId: 6, order: 4 },
-                { id: 125, name: '腾讯文档', url: 'https://docs.qq.com', categoryId: 6, order: 5 },
-                { id: 126, name: '语雀', url: 'https://www.yuque.com', categoryId: 6, order: 6 },
-                { id: 127, name: '石墨文档', url: 'https://shimo.im', categoryId: 6, order: 7 },
-                { id: 128, name: 'WPS', url: 'https://www.wps.cn', categoryId: 6, order: 8 },
-                { id: 129, name: 'DeepL翻译', url: 'https://www.deepl.com', categoryId: 6, order: 9 },
-                { id: 130, name: '谷歌翻译', url: 'https://translate.google.com', categoryId: 6, order: 10 },
-                { id: 131, name: 'Convertio', url: 'https://convertio.co/zh/', categoryId: 6, order: 11 },
-                { id: 132, name: 'ProcessOn', url: 'https://www.processon.com', categoryId: 6, order: 12 },
-                { id: 133, name: 'Xmind', url: 'https://www.xmind.cn', categoryId: 6, order: 13 },
-                { id: 134, name: '幕布', url: 'https://mubu.com', categoryId: 6, order: 14 },
-                { id: 135, name: '在线PS', url: 'https://www.uupoop.com', categoryId: 6, order: 15 },
-                { id: 136, name: 'RemoveBg', url: 'https://www.remove.bg/zh', categoryId: 6, order: 16 },
-                { id: 137, name: 'TinyPNG', url: 'https://tinypng.com', categoryId: 6, order: 17 },
-                { id: 138, name: 'Canva', url: 'https://www.canva.cn', categoryId: 6, order: 18 },
-                { id: 139, name: 'Figma', url: 'https://www.figma.com', categoryId: 6, order: 19 },
-                { id: 140, name: 'MasterGo', url: 'https://mastergo.com', categoryId: 6, order: 20 },
-                { id: 141, name: '蓝湖', url: 'https://lanhuapp.com', categoryId: 6, order: 21 },
-                { id: 142, name: 'iLovePDF', url: 'https://www.ilovepdf.com/zh-cn', categoryId: 6, order: 22 },
-                { id: 143, name: 'SmallPDF', url: 'https://smallpdf.com/cn', categoryId: 6, order: 23 },
-                { id: 144, name: '草料二维码', url: 'https://cli.im', categoryId: 6, order: 24 },
-
-                // === 7. AI  (24个) ===
-                { id: 145, name: 'ChatGPT', url: 'https://chat.openai.com', categoryId: 7, order: 1 },
-                { id: 146, name: 'DeepSeek', url: 'https://chat.deepseek.com', categoryId: 7, order: 2 },
-                { id: 147, name: 'Kimi智能', url: 'https://kimi.moonshot.cn', categoryId: 7, order: 3 },
-                { id: 148, name: '豆包', url: 'https://www.doubao.com', categoryId: 7, order: 4 },
-                { id: 149, name: '文心一言', url: 'https://yiyan.baidu.com', categoryId: 7, order: 5 },
-                { id: 150, name: '通义千问', url: 'https://tongyi.aliyun.com', categoryId: 7, order: 6 },
-                { id: 151, name: '秘塔搜索', url: 'https://metaso.cn', categoryId: 7, order: 7 },
-                { id: 152, name: 'Claude', url: 'https://claude.ai', categoryId: 7, order: 8 },
-                { id: 153, name: 'Gemini', url: 'https://gemini.google.com', categoryId: 7, order: 9 },
-                { id: 154, name: 'Copilot', url: 'https://copilot.microsoft.com', categoryId: 7, order: 10 },
-                { id: 155, name: 'Perplexity', url: 'https://www.perplexity.ai', categoryId: 7, order: 11 },
-                { id: 156, name: 'Midjourney', url: 'https://www.midjourney.com', categoryId: 7, order: 12 },
-                { id: 157, name: 'Civitai', url: 'https://civitai.com', categoryId: 7, order: 13 },
-                { id: 158, name: 'Liblib哩布', url: 'https://www.liblib.art', categoryId: 7, order: 14 },
-                { id: 159, name: 'Poe', url: 'https://poe.com', categoryId: 7, order: 15 },
-                { id: 160, name: 'HuggingFace', url: 'https://huggingface.co', categoryId: 7, order: 16 },
-                { id: 161, name: 'Gamma', url: 'https://gamma.app', categoryId: 7, order: 17 },
-                { id: 162, name: 'Suno', url: 'https://suno.com', categoryId: 7, order: 18 },
-                { id: 163, name: 'Runway', url: 'https://runwayml.com', categoryId: 7, order: 19 },
-                { id: 164, name: 'Luma', url: 'https://lumalabs.ai', categoryId: 7, order: 20 },
-                { id: 165, name: '智谱清言', url: 'https://chatglm.cn', categoryId: 7, order: 21 },
-                { id: 166, name: '讯飞星火', url: 'https://xinghuo.xfyun.cn', categoryId: 7, order: 22 },
-                { id: 167, name: '360智脑', url: 'https://ai.360.com', categoryId: 7, order: 23 },
-                { id: 168, name: '腾讯元宝', url: 'https://yuanbao.tencent.com', categoryId: 7, order: 24 },
-
-                // === 8. 趣站 (24个) ===
-                { id: 169, name: 'Mikutap', url: 'https://aidn.jp/mikutap/', categoryId: 8, order: 1 },
-                { id: 170, name: 'Pointer', url: 'https://pointerpointer.com/', categoryId: 8, order: 2 },
-                { id: 171, name: 'Silk艺术', url: 'http://weavesilk.com/', categoryId: 8, order: 3 },
-                { id: 172, name: 'WindowSwap', url: 'https://www.window-swap.com/', categoryId: 8, order: 4 },
-                { id: 173, name: '伪装黑客', url: 'https://hackertyper.net/', categoryId: 8, order: 5 },
-                { id: 174, name: '听海', url: 'https://virtocean.com/', categoryId: 8, order: 6 },
-                { id: 175, name: '全景旅游', url: 'https://www.airpano.com/', categoryId: 8, order: 7 },
-                { id: 176, name: '全球电台', url: 'http://radio.garden/', categoryId: 8, order: 8 },
-                { id: 177, name: '小霸王', url: 'https://www.yikm.net/', categoryId: 8, order: 9 },
-                { id: 178, name: 'Pixiv', url: 'https://www.pixiv.net', categoryId: 8, order: 10 },
-                { id: 179, name: '4399', url: 'https://www.4399.com', categoryId: 8, order: 11 },
-                { id: 180, name: 'Neal.fun', url: 'https://neal.fun', categoryId: 8, order: 12 },
-                { id: 181, name: 'Geoguessr', url: 'https://www.geoguessr.com', categoryId: 8, order: 13 },
-                { id: 182, name: 'Typeracer', url: 'https://play.typeracer.com', categoryId: 8, order: 14 },
-                { id: 183, name: 'QuickDraw', url: 'https://quickdraw.withgoogle.com', categoryId: 8, order: 15 },
-                { id: 184, name: '2048', url: 'https://play2048.co', categoryId: 8, order: 16 },
-                { id: 185, name: 'Slither.io', url: 'http://slither.io', categoryId: 8, order: 17 },
-                { id: 186, name: 'Agar.io', url: 'https://agar.io', categoryId: 8, order: 18 },
-                { id: 187, name: '吃豆人', url: 'https://freepacman.org', categoryId: 8, order: 19 },
-                { id: 188, name: '俄罗斯方块', url: 'https://tetris.com/play-tetris', categoryId: 8, order: 20 },
-                { id: 189, name: 'CrazyGames', url: 'https://www.crazygames.com', categoryId: 8, order: 21 },
-                { id: 190, name: 'Kongregate', url: 'https://www.kongregate.com', categoryId: 8, order: 22 },
-                { id: 191, name: 'BoredButton', url: 'https://www.boredbutton.com', categoryId: 8, order: 23 },
-                { id: 192, name: 'WikiHow', url: 'https://www.wikihow.com', categoryId: 8, order: 24 },
-            ],
+            bookmarks: (() => {
+                const raw = {
+                1: [["哔哩哔哩", "https://www.bilibili.com"], ["YouTube", "https://www.youtube.com"], ["爱奇艺", "https://www.iqiyi.com"], ["腾讯视频", "https://v.qq.com"], ["芒果TV", "https://www.mgtv.com"], ["优酷", "https://www.youku.com"], ["Netflix", "https://www.netflix.com"], ["AcFun", "https://www.acfun.cn"], ["网易云", "https://music.163.com"], ["QQ音乐", "https://y.qq.com"], ["汽水音乐", "https://music.qishui.com"], ["Spotify", "https://open.spotify.com"], ["抖音", "https://www.douyin.com"], ["TikTok", "https://www.tiktok.com"], ["西瓜视频", "https://www.ixigua.com"], ["喜马拉雅", "https://www.ximalaya.com"], ["蜻蜓FM", "https://www.qingting.fm"], ["猫耳FM", "https://www.missevan.com"], ["斗鱼直播", "https://www.douyu.com"], ["虎牙直播", "https://www.huya.com"], ["Twitch", "https://www.twitch.tv"], ["豆瓣电影", "https://movie.douban.com"], ["IMDb", "https://www.imdb.com"], ["人人视频", "https://www.rr.tv"]],
+                2: [["淘宝", "https://www.taobao.com"], ["京东", "https://www.jd.com"], ["天猫", "https://www.tmall.com"], ["拼多多", "https://www.pinduoduo.com"], ["什么值得买", "https://www.smzdm.com"], ["唯品会", "https://www.vip.com"], ["亚马逊", "https://www.amazon.cn"], ["闲鱼", "https://www.goofish.com"], ["得物", "https://www.dewu.com"], ["网易严选", "https://you.163.com"], ["小米商城", "https://www.mi.com"], ["华为商城", "https://www.vmall.com"], ["Apple", "https://www.apple.com.cn"], ["12306", "https://www.12306.cn"], ["携程旅行", "https://www.ctrip.com"], ["飞猪", "https://www.fliggy.com"], ["去哪儿", "https://www.qunar.com"], ["同程旅行", "https://www.ly.com"], ["马蜂窝", "https://www.mafengwo.cn"], ["Airbnb", "https://www.airbnb.cn"], ["宜家", "https://www.ikea.cn"], ["耐克", "https://www.nike.com.cn"], ["优衣库", "https://www.uniqlo.cn"], ["当当网", "https://www.dangdang.com"]],
+                3: [["今日头条", "https://www.toutiao.com"], ["新浪微博", "https://weibo.com"], ["人民日报", "http://www.people.com.cn"], ["澎湃新闻", "https://www.thepaper.cn"], ["腾讯新闻", "https://news.qq.com"], ["新浪新闻", "https://news.sina.com.cn"], ["凤凰网", "https://www.ifeng.com"], ["观察者网", "https://www.guancha.cn"], ["36氪", "https://36kr.com"], ["虎嗅", "https://www.huxiu.com"], ["少数派", "https://sspai.com"], ["IT之家", "https://www.ithome.com"], ["知乎", "https://www.zhihu.com"], ["财新网", "https://www.caixin.com"], ["雪球", "https://xueqiu.com"], ["东方财富", "https://www.eastmoney.com"], ["华尔街见闻", "https://wallstreetcn.com"], ["界面新闻", "https://www.jiemian.com"], ["机核网", "https://www.gcores.com"], ["游民星空", "https://www.gamersky.com"], ["3DM", "https://www.3dmgame.com"], ["CSDN", "https://www.csdn.net"], ["掘金", "https://juejin.cn"], ["InfoQ", "https://www.infoq.cn"]],
+                4: [["微信网页", "https://wx.qq.com"], ["QQ", "https://im.qq.com"], ["小红书", "https://www.xiaohongshu.com"], ["豆瓣", "https://www.douban.com"], ["百度贴吧", "https://tieba.baidu.com"], ["酷安", "https://www.coolapk.com"], ["Twitter", "https://twitter.com"], ["Facebook", "https://www.facebook.com"], ["Instagram", "https://www.instagram.com"], ["Telegram", "https://web.telegram.org"], ["Discord", "https://discord.com"], ["Reddit", "https://www.reddit.com"], ["LinkedIn", "https://www.linkedin.com"], ["脉脉", "https://maimai.cn"], ["V2EX", "https://www.v2ex.com"], ["Soul", "https://www.soulapp.cn"], ["Pinterest", "https://www.pinterest.com"], ["Tumblr", "https://www.tumblr.com"], ["WhatsApp", "https://web.whatsapp.com"], ["Slack", "https://slack.com"], ["Teams", "https://www.microsoft.com/teams"], ["Skype", "https://www.skype.com"], ["Steam", "https://store.steampowered.com"], ["TapTap", "https://www.taptap.cn"]],
+                5: [["美团", "https://www.meituan.com"], ["饿了么", "https://h5.ele.me"], ["大众点评", "https://www.dianping.com"], ["高德地图", "https://www.amap.com"], ["百度地图", "https://map.baidu.com"], ["腾讯地图", "https://map.qq.com"], ["天气预报", "https://weather.com.cn"], ["万年历", "https://wannianli.tianqi.com"], ["下厨房", "https://www.xiachufang.com"], ["快递100", "https://www.kuaidi100.com"], ["贝壳找房", "https://www.ke.com"], ["安居客", "https://www.anjuke.com"], ["房天下", "https://www.fang.com"], ["58同城", "https://www.58.com"], ["赶集网", "https://www.ganji.com"], ["中国邮政", "https://www.chinapost.com.cn"], ["中国移动", "https://www.10086.cn"], ["中国联通", "http://www.10010.com"], ["中国电信", "http://www.189.cn"], ["必应翻译", "https://cn.bing.com/translator"], ["维基百科", "https://zh.wikipedia.org"], ["Booking", "https://www.booking.com"], ["Agoda", "https://www.agoda.com"], ["TripAdvisor", "https://www.tripadvisor.cn"]],
+                6: [["百度网盘", "https://pan.baidu.com"], ["阿里云盘", "https://www.aliyundrive.com"], ["夸克网盘", "https://pan.quark.cn"], ["蓝奏云", "https://www.lanzou.com"], ["腾讯文档", "https://docs.qq.com"], ["语雀", "https://www.yuque.com"], ["石墨文档", "https://shimo.im"], ["WPS", "https://www.wps.cn"], ["DeepL翻译", "https://www.deepl.com"], ["谷歌翻译", "https://translate.google.com"], ["Convertio", "https://convertio.co/zh/"], ["ProcessOn", "https://www.processon.com"], ["Xmind", "https://www.xmind.cn"], ["幕布", "https://mubu.com"], ["在线PS", "https://www.uupoop.com"], ["RemoveBg", "https://www.remove.bg/zh"], ["TinyPNG", "https://tinypng.com"], ["Canva", "https://www.canva.cn"], ["Figma", "https://www.figma.com"], ["MasterGo", "https://mastergo.com"], ["蓝湖", "https://lanhuapp.com"], ["iLovePDF", "https://www.ilovepdf.com/zh-cn"], ["SmallPDF", "https://smallpdf.com/cn"], ["草料二维码", "https://cli.im"]],
+                7: [["ChatGPT", "https://chat.openai.com"], ["DeepSeek", "https://chat.deepseek.com"], ["Kimi智能", "https://kimi.moonshot.cn"], ["豆包", "https://www.doubao.com"], ["文心一言", "https://yiyan.baidu.com"], ["通义千问", "https://tongyi.aliyun.com"], ["秘塔搜索", "https://metaso.cn"], ["Claude", "https://claude.ai"], ["Gemini", "https://gemini.google.com"], ["Copilot", "https://copilot.microsoft.com"], ["Perplexity", "https://www.perplexity.ai"], ["Midjourney", "https://www.midjourney.com"], ["Civitai", "https://civitai.com"], ["Liblib哩布", "https://www.liblib.art"], ["Poe", "https://poe.com"], ["HuggingFace", "https://huggingface.co"], ["Gamma", "https://gamma.app"], ["Suno", "https://suno.com"], ["Runway", "https://runwayml.com"], ["Luma", "https://lumalabs.ai"], ["智谱清言", "https://chatglm.cn"], ["讯飞星火", "https://xinghuo.xfyun.cn"], ["360智脑", "https://ai.360.com"], ["腾讯元宝", "https://yuanbao.tencent.com"]],
+                8: [["Mikutap", "https://aidn.jp/mikutap/"], ["Pointer", "https://pointerpointer.com/"], ["Silk艺术", "http://weavesilk.com/"], ["WindowSwap", "https://www.window-swap.com/"], ["伪装黑客", "https://hackertyper.net/"], ["听海", "https://virtocean.com/"], ["全景旅游", "https://www.airpano.com/"], ["全球电台", "http://radio.garden/"], ["小霸王", "https://www.yikm.net/"], ["Pixiv", "https://www.pixiv.net"], ["4399", "https://www.4399.com"], ["Neal.fun", "https://neal.fun"], ["Geoguessr", "https://www.geoguessr.com"], ["Typeracer", "https://play.typeracer.com"], ["QuickDraw", "https://quickdraw.withgoogle.com"], ["2048", "https://play2048.co"], ["Slither.io", "http://slither.io"], ["Agar.io", "https://agar.io"], ["吃豆人", "https://freepacman.org"], ["俄罗斯方块", "https://tetris.com/play-tetris"], ["CrazyGames", "https://www.crazygames.com"], ["Kongregate", "https://www.kongregate.com"], ["BoredButton", "https://www.boredbutton.com"], ["WikiHow", "https://www.wikihow.com"]]
+                };
+                let id = 1;
+                return Object.entries(raw).flatMap(([cid, list]) =>
+                    list.map(([name, url], i) => ({ id: id++, name, url, categoryId: Number(cid), order: i + 1 }))
+                );
+            })(),
             settings: {
                 // === 修正：这里全部换成了 Skin 6 (复古艺术) 的真实数据 ===
                 backgroundType: 'image',
@@ -4417,12 +3940,6 @@ html.fab-auto-hide #settingsBtn.menu-open, html.fab-auto-hide #settingsBtn.confi
                 { name: 'Times体', value: "'Times New Roman', serif", family: 'Times New Roman' }
             ],
             importType: 'replace',
-            imageSearch: {
-                selectedEngine: 'baidu',
-                uploadedImage: null,
-                imageUrl: '',
-                imageFile: null
-            },
             fontEditMode: 'title',
             dragTargetIndex: -1,
             uploadedImagePreview: null,
@@ -4547,6 +4064,8 @@ html.fab-auto-hide #settingsBtn.menu-open, html.fab-auto-hide #settingsBtn.confi
         async function autoCacheBackground() {
             // 1. 检查当前设置
             const currentBg = state.settings.backgroundValue;
+            const cacheOwner = navOwner(), cacheRevision = navRevision;
+            if (navReadyOwner !== cacheOwner || cacheOwner !== 'guest') return;
             
             // 2. 如果已经是 Base64 (本地数据)，或者是渐变色，就不需要处理
             if (!currentBg || currentBg.startsWith('data:image') || state.settings.backgroundType !== 'image') {
@@ -4561,7 +4080,7 @@ html.fab-auto-hide #settingsBtn.menu-open, html.fab-auto-hide #settingsBtn.confi
                 const base64Bg = await processAndSetBackground(currentBg);
                 
                 // 4. 如果转换结果变了（说明转换成功，变成了 data:image...）
-                if (base64Bg.startsWith('data:image') && state.settings.backgroundValue === currentBg && state.settings.backgroundType === 'image') {
+                if (navOwner() === cacheOwner && navRevision === cacheRevision && typeof base64Bg === 'string' && base64Bg.startsWith('data:image') && state.settings.backgroundValue === currentBg && state.settings.backgroundType === 'image') {
                     console.log('🎉 背景转存成功！正在更新本地存储...');
                     
                     // 5. 更新状态
@@ -4580,7 +4099,19 @@ html.fab-auto-hide #settingsBtn.menu-open, html.fab-auto-hide #settingsBtn.confi
         // ✨✨✨ 找回丢失的 saveData 函数 ✨✨✨
         let navSaveQueue = Promise.resolve();
         let navRevision = 0;
+        let navReadyOwner = null;
+        const navOwner = () => String(AV.User.current()?.id || 'guest');
+        const navSnapshot = () => JSON.stringify({categories:state.categories, bookmarks:state.bookmarks, settings:state.settings});
+        const validNav = d => !!d && Array.isArray(d.categories) && Array.isArray(d.bookmarks) && d.categories.every(c => c && Number.isSafeInteger(c.id) && typeof c.name === 'string') && d.bookmarks.every(b => b && Number.isSafeInteger(b.id) && typeof b.name === 'string' && typeof b.url === 'string' && Number.isSafeInteger(b.categoryId)) && (!d.settings || (typeof d.settings === 'object' && !Array.isArray(d.settings)));
+        function readNav(key) { try { const d = JSON.parse(localStorage.getItem(key)); return validNav(d) ? d : null; } catch(e) { return null; } }
+        function writeNavCache(snapshot, owner) {
+            localStorage.setItem('navPageData', snapshot);
+            if (owner === 'guest') localStorage.removeItem('navCacheOwner');
+            else localStorage.setItem('navCacheOwner', owner);
+        }
         async function saveData(forceCloud = false) {
+            const owner = navOwner();
+            if (navReadyOwner !== owner) { alert('账号数据尚未加载，修改未保存。请联网后刷新重试。'); return; }
             const revision = ++navRevision;
             // 1. 保存到本地
             try {
@@ -4589,7 +4120,7 @@ html.fab-auto-hide #settingsBtn.menu-open, html.fab-auto-hide #settingsBtn.confi
                     bookmarks: state.bookmarks,
                     settings: state.settings
                 };
-                localStorage.setItem('navPageData', JSON.stringify(dataToSave));
+                writeNavCache(JSON.stringify(dataToSave), owner);
                 console.log('✅ 本地数据已保存');
             } catch (e) {
                 console.warn('⚠️ 本地保存失败 (可能是图片太大):', e);
@@ -4604,7 +4135,7 @@ html.fab-auto-hide #settingsBtn.menu-open, html.fab-auto-hide #settingsBtn.confi
             if (user) {
                 const snapshot = JSON.stringify({categories:state.categories, bookmarks:state.bookmarks, settings:state.settings});
                 const pendingKey = 'navPending:' + user.id;
-                try { localStorage.setItem(pendingKey, 'true'); localStorage.setItem('navCacheOwner', String(user.id)); } catch(e) {}
+                try { localStorage.setItem(pendingKey, 'true'); } catch(e) {}
                 const token = localStorage.getItem('yujian_token');
                 const task = async () => {
                     if (revision !== navRevision || localStorage.getItem('yujian_token') !== token) return;
@@ -4630,136 +4161,59 @@ html.fab-auto-hide #settingsBtn.menu-open, html.fab-auto-hide #settingsBtn.confi
 
         // 1. 加载数据 (包含防崩溃和空数据自动恢复)
         async function loadData() {
-            const loadRevision = navRevision;
-            console.log('🚀 开始加载数据流程...');
-            let localData = null;
-            
-            // --- A. 尝试加载本地缓存 ---
-            try {
-                const localDataStr = localStorage.getItem('navPageData');
-                if (localDataStr) {
-                    localData = JSON.parse(localDataStr);
-                    if (localData) { 
-                        console.log('📦 发现本地缓存，立即渲染');
-                        applyLoadedData(localData);
-                    }
-                }
-            } catch (e) {
-                console.error('❌ 本地缓存解析失败:', e);
+            const owner = navOwner(), user = AV.User.current();
+            const revision = ++navRevision;
+            navReadyOwner = null;
+            const cacheOwner = localStorage.getItem('navCacheOwner') || 'guest';
+            const cached = cacheOwner === owner ? readNav('navPageData') : null;
+            const guest = cacheOwner === 'guest' ? readNav('navPageData') : null;
+            const pending = user && localStorage.getItem('navPending:' + owner) === 'true';
+            const snapshot = pending ? (cached || readNav('navPendingSnapshot:' + owner)) : null;
+            applyLoadedData(snapshot || cached || initialData);
+            updateLoginButtonState(!!user);
+            if (!user) { navReadyOwner = owner; return; }
+            if (snapshot) {
+                navReadyOwner = owner;
+                await saveData(true);
+                return;
             }
-
-            // --- B. 尝试加载云端数据 ---
-            const user = AV.User.current();
-            if (user) {
-                updateLoginButtonState(true);
-                try {
-                    const query = new AV.Query('UserNavData');
-                    query.equalTo('owner', user);
-                    if (localStorage.getItem('navPending:' + user.id) === 'true') {
-                        const stored = localStorage.getItem('navPendingSnapshot:' + user.id);
-                        if (stored) { applyLoadedData(JSON.parse(stored)); await saveData(true); return; }
-                        if (localData && (!localStorage.getItem('navCacheOwner') || localStorage.getItem('navCacheOwner') === String(user.id))) { await saveData(true); return; }
-                    }
-                    const record = await query.first();
-                    if (loadRevision !== navRevision || state.editMode || AV.User.current()?.id !== user.id) return;
-                    
-                    if (record) {
-                        const cloudData = record.get('content');
-                        
-                        // 🛡️ 保护：如果本地背景图是Base64缓存，不要被云端的旧链接覆盖
-                        if (localData && 
-                            localData.settings?.backgroundValue?.startsWith('data:image') && 
-                            !cloudData.settings?.backgroundValue?.startsWith('data:image')) {
-                            cloudData.settings.backgroundType = 'image';
-                            cloudData.settings.backgroundValue = localData.settings.backgroundValue;
-                        }
-
-                        // 只有数据不同才刷新
-                        if (!localData || JSON.stringify(localData) !== JSON.stringify(cloudData)) {
-                            console.log('🔄 同步云端数据...');
-                            localStorage.setItem('navPageData', JSON.stringify(cloudData));
-                            localStorage.setItem('navCacheOwner', String(user.id));
-                            applyLoadedData(cloudData);
-                        }
-                    } else {
-                        // 新用户，自动上传当前的初始数据
-                        await saveData(true);
-                    }
-                } catch (error) {
-                    console.error('❌ 云端同步跳过:', error);
+            try {
+                const query = new AV.Query('UserNavData');
+                query.equalTo('owner', user);
+                const record = await query.first();
+                if (revision !== navRevision || navOwner() !== owner) return;
+                if (record) {
+                    const cloudData = record.get('content');
+                    if (!validNav(cloudData)) throw new Error('云端数据格式异常，拒绝覆盖');
+                    applyLoadedData(cloudData);
+                    navReadyOwner = owner;
+                    try { writeNavCache(JSON.stringify(cloudData), owner); } catch(e) { console.warn('本地缓存空间不足', e); }
+                } else {
+                    applyLoadedData(cached || guest || initialData);
+                    navReadyOwner = owner;
+                    await saveData(true);
                 }
-            } else {
-                updateLoginButtonState(false);
-                // 如果没有本地数据，强制加载默认初始数据
-                if (!localData) {
-                    console.log('✨ 无缓存，加载默认数据');
-                    applyLoadedData({
-                        categories: initialData.categories,
-                        bookmarks: initialData.bookmarks,
-                        settings: initialData.settings
-                    });
+            } catch(error) {
+                console.error('云端读取失败，保留已有缓存', error);
+                if (navOwner() === owner && revision === navRevision) {
+                    if (cached) navReadyOwner = owner;
+                    else alert('云端数据暂时无法读取。为防止覆盖账号数据，本次不会保存修改，请联网后刷新重试。');
                 }
             }
         }
 
-// 2. 应用数据 (防空保护版：如果分类被删光，自动恢复默认)
         function applyLoadedData(data) {
-            if (!data) return; // 防止空数据报错
-
-            console.log('🔄 正在应用数据...');
-
-            // --- 核心修复 1：分类数据防空保护 ---
-            // 只有当读取到的分类列表“存在”且“长度大于0”时，才使用它
-            if (Array.isArray(data.categories) && data.categories.length > 0) {
-                state.categories = data.categories;
-            } else {
-                // ⚠️ 如果是空的（说明被误删光了），强制恢复初始默认数据
-                console.warn('⚠️ 检测到分类数据为空，已触发自动恢复机制！');
-                state.categories = JSON.parse(JSON.stringify(initialData.categories));
-            }
-
-            // --- 核心修复 2：书签数据防空保护 ---
-            if (Array.isArray(data.bookmarks) && data.bookmarks.length > 0) {
-                state.bookmarks = data.bookmarks;
-            } else {
-                state.bookmarks = JSON.parse(JSON.stringify(initialData.bookmarks));
-            }
-
-            // 应用设置
-            state.settings = data.settings || JSON.parse(JSON.stringify(initialData.settings));
-            if (!state.settings.currentSkin) state.settings.currentSkin = 'skin6';
-
-            // --- 核心修复 3：确保必然选中一个分类 ---
-            const currentExists = state.categories.find(c => c.id === state.currentCategory);
-            
-            // 如果当前没选中，或者选中的分类ID不存在了，默认选中第1个
-            if (!state.currentCategory || !currentExists) {
-                if (state.categories.length > 0) {
-                    state.currentCategory = state.categories[0].id;
-                }
-            }
-
-            // 执行渲染 (包裹在 try-catch 中防止崩坏)
-            try {
-                renderCategories();
-                renderBookmarks();
-                applySettings();
-                updateSearchEngineDisplay();
-                
-                // 强制激活当前分类的视觉状态
-                if (state.currentCategory) {
-                    setActiveCategory(state.currentCategory);
-                }
-            } catch (err) {
-                console.error('❌ 渲染过程出错:', err);
-            }
-
-            // --- 核心修复 4：立即保存修复后的数据 ---
-            // 如果刚才发现数据是坏的，现在恢复了，赶紧存下来！
-            if ((!data.categories || data.categories.length === 0)) {
-                console.log('💾 数据已自动修复并保存');
-                saveData();
-            }
+            if (!validNav(data)) return;
+            const copy = JSON.parse(JSON.stringify(data));
+            state.categories = copy.categories;
+            state.bookmarks = copy.bookmarks;
+            state.settings = {...initialData.settings, ...copy.settings};
+            if (!state.categories.some(c => c.id === state.currentCategory))
+                state.currentCategory = state.categories[0]?.id ?? null;
+            renderCategories();
+            renderBookmarks();
+            applySettings();
+            updateSearchEngineDisplay();
         }
         // ================= 修复结束 =================
 
@@ -5010,6 +4464,7 @@ html.fab-auto-hide #settingsBtn.menu-open, html.fab-auto-hide #settingsBtn.confi
                         return;
                     }
                     
+                    autoBackupCurrentData();
                     // 应用导入的数据
                     if (state.importType === 'replace') {
                         // 替换模式：完全替换现有数据
@@ -5071,6 +4526,8 @@ html.fab-auto-hide #settingsBtn.menu-open, html.fab-auto-hide #settingsBtn.confi
             reader.readAsText(file);
         }
 
+        
+
         // 自动备份当前数据
         function autoBackupCurrentData() {
             let backupText = '';
@@ -5131,7 +4588,7 @@ html.fab-auto-hide #settingsBtn.menu-open, html.fab-auto-hide #settingsBtn.confi
                     if (user) {
                         if(confirm(`当前登录用户：${user.getUsername()}\n确定要退出登录吗？`)) {
                             // 1. 登出云端
-                            if (localStorage.getItem('navPending:' + user.id) === 'true') {
+                            if (navReadyOwner === String(user.id) && localStorage.getItem('navPending:' + user.id) === 'true') {
                                 try { localStorage.setItem('navPendingSnapshot:' + user.id, localStorage.getItem('navPageData') || JSON.stringify({categories:state.categories,bookmarks:state.bookmarks,settings:state.settings})); }
                                 catch(e) { alert('本地存储空间不足，暂未同步的数据无法安全保留，请联网后再退出。'); return; }
                             }
@@ -5760,7 +5217,7 @@ html.fab-auto-hide #settingsBtn.menu-open, html.fab-auto-hide #settingsBtn.confi
             
             const sortedCategories = [...state.categories].sort((a, b) => a.order - b.order);
             
-            sortedCategories.forEach(category => {
+            sortedCategories.filter(category => state.editMode || category.id === state.currentCategory).forEach(category => {
                 const section = document.createElement('div');
                 section.className = 'bookmarks-section';
                 section.id = `category-${category.id}`;
@@ -5843,7 +5300,8 @@ html.fab-auto-hide #settingsBtn.menu-open, html.fab-auto-hide #settingsBtn.confi
                 // 1. 创建外层容器
                 const item = document.createElement('a');
                 item.className = 'bookmark-item';
-                item.href = bookmark.url;
+                item.href = safeWebUrl(bookmark.url);
+                item.rel = 'noopener noreferrer';
                 item.target = '_blank';
                 item.style.cssText = 'min-width:190px; display:flex; align-items:center; padding:8px;';
 
@@ -6013,8 +5471,6 @@ html.fab-auto-hide #settingsBtn.menu-open, html.fab-auto-hide #settingsBtn.confi
             document.documentElement.style.setProperty('--title-font', settings.pageTitleFont);
             document.documentElement.style.setProperty('--subtitle-font', settings.pageSubtitleFont);
             
-            // 应用装饰层
-            updateDecorativeLayer();
             
             if (settings.pageTitle) {
                 elements.pageTitle.textContent = settings.pageTitle;
@@ -6061,10 +5517,7 @@ html.fab-auto-hide #settingsBtn.menu-open, html.fab-auto-hide #settingsBtn.confi
             applyColorAdaptation();
         }
 
-        // 更新装饰层
-        function updateDecorativeLayer() {
-            // 保持这里为空
-        }
+        
 
         // 智能颜色适配函数
         function applyColorAdaptation() {
@@ -6213,127 +5666,12 @@ html.fab-auto-hide #settingsBtn.menu-open, html.fab-auto-hide #settingsBtn.confi
             });
         }
 
-        // 设置书签拖拽事件
-        function setupBookmarkDragEvents(item, bookmarkId) {
-            item.addEventListener('dragstart', (e) => {
-                state.draggingBookmarkId = bookmarkId;
-                state.dragTargetIndex = -1;
-                item.classList.add('dragging');
-                e.dataTransfer.setData('text/plain', bookmarkId);
-                e.dataTransfer.effectAllowed = 'move';
-                e.dataTransfer.setDragImage(item, 20, 20);
-                
-                // 添加占位符
-                const placeholder = document.createElement('div');
-                placeholder.className = 'bookmark-drag-placeholder';
-                placeholder.style.width = item.offsetWidth + 'px';
-                placeholder.style.height = item.offsetHeight + 'px';
-                placeholder.dataset.placeholder = 'true';
-                item.parentNode.insertBefore(placeholder, item);
-            });
-            
-            item.addEventListener('dragover', (e) => {
-                e.preventDefault();
-                e.dataTransfer.dropEffect = 'move';
-                
-                if (state.draggingBookmarkId !== bookmarkId) {
-                    item.classList.add('drag-over');
-                    
-                    // 计算目标位置
-                    const rect = item.getBoundingClientRect();
-                    const verticalMiddle = rect.top + rect.height / 2;
-                    const horizontalMiddle = rect.left + rect.width / 2;
-                    
-                    // 根据拖拽位置决定插入位置
-                    if (e.clientY < verticalMiddle) {
-                        // 插入到当前元素之前
-                        state.dragTargetIndex = Array.from(item.parentNode.children).indexOf(item);
-                    } else {
-                        // 插入到当前元素之后
-                        state.dragTargetIndex = Array.from(item.parentNode.children).indexOf(item) + 1;
-                    }
-                }
-            });
-            
-            item.addEventListener('dragenter', (e) => {
-                if (state.draggingBookmarkId !== bookmarkId) {
-                    item.classList.add('drag-over');
-                }
-            });
-            
-            item.addEventListener('dragleave', (e) => {
-                // 只有当鼠标离开元素且不进入子元素时才移除高亮
-                if (!item.contains(e.relatedTarget)) {
-                    item.classList.remove('drag-over');
-                }
-            });
-            
-            item.addEventListener('drop', (e) => {
-                e.preventDefault();
-                item.classList.remove('drag-over');
-                
-                if (state.draggingBookmarkId && state.draggingBookmarkId !== bookmarkId) {
-                    const draggingBookmark = state.bookmarks.find(b => b.id === state.draggingBookmarkId);
-                    const targetBookmark = state.bookmarks.find(b => b.id === bookmarkId);
-                    
-                    if (draggingBookmark && targetBookmark && draggingBookmark.categoryId === targetBookmark.categoryId) {
-                        const categoryBookmarks = state.bookmarks
-                            .filter(b => b.categoryId === draggingBookmark.categoryId)
-                            .sort((a, b) => a.order - b.order);
-                        
-                        const draggingIndex = categoryBookmarks.findIndex(b => b.id === state.draggingBookmarkId);
-                        const targetIndex = categoryBookmarks.findIndex(b => b.id === bookmarkId);
-                        
-                        // 调整位置
-                        const [draggedItem] = categoryBookmarks.splice(draggingIndex, 1);
-                        
-                        // 根据拖拽时的位置决定插入点
-                        let insertIndex;
-                        if (state.dragTargetIndex !== -1) {
-                            // 使用计算出的目标位置
-                            insertIndex = state.dragTargetIndex > draggingIndex ? state.dragTargetIndex - 1 : state.dragTargetIndex;
-                        } else {
-                            // 回退到基于鼠标位置的计算
-                            const rect = item.getBoundingClientRect();
-                            const verticalMiddle = rect.top + rect.height / 2;
-                            insertIndex = e.clientY < verticalMiddle ? targetIndex : targetIndex + 1;
-                        }
-                        
-                        // 确保索引有效
-                        insertIndex = Math.max(0, Math.min(insertIndex, categoryBookmarks.length));
-                        categoryBookmarks.splice(insertIndex, 0, draggedItem);
-                        
-                        // 重新排序
-                        categoryBookmarks.forEach((bookmark, index) => {
-                            bookmark.order = index + 1;
-                        });
-                        
-                        saveData();
-                        renderBookmarks();
-                    }
-                }
-            });
-            
-            item.addEventListener('dragend', (e) => {
-                item.classList.remove('dragging');
-                item.classList.remove('drag-over');
-                document.querySelectorAll('.bookmark-item').forEach(item => {
-                    item.classList.remove('drag-over');
-                });
-                
-                // 移除所有占位符
-                document.querySelectorAll('[data-placeholder="true"]').forEach(placeholder => {
-                    placeholder.remove();
-                });
-                
-                state.draggingBookmarkId = null;
-                state.dragTargetIndex = -1;
-            });
-        }
+        
 
         // 设置活动分类
         function setActiveCategory(categoryId, initialLoad = false) {
             state.currentCategory = categoryId;
+            if (!document.getElementById(`category-${categoryId}`)) renderBookmarks();
             
             document.querySelectorAll('.category-btn').forEach(btn => {
                 if (parseInt(btn.dataset.id) === categoryId) {
@@ -6414,46 +5752,7 @@ html.fab-auto-hide #settingsBtn.menu-open, html.fab-auto-hide #settingsBtn.confi
             }
         }
 
-        // 执行图片搜索
-        function performImageSearch() {
-            const engine = imageSearchEnginesData[state.imageSearch.selectedEngine];
-            if (!engine) return;
-            
-            let searchUrl = engine.url;
-            
-            if (engine.method === 'url') {
-                // 对于URL传参的搜索引擎，检查是否有图片URL
-                if (state.imageSearch.imageUrl.trim() !== '') {
-                    searchUrl += encodeURIComponent(state.imageSearch.imageUrl);
-                    window.open(searchUrl, '_blank');
-                } else if (state.imageSearch.uploadedImage) {
-                    // 对于上传的图片，将其转换为Data URL并上传
-                    const dataUrl = state.imageSearch.uploadedImage;
-                    
-                    if (state.imageSearch.selectedEngine === 'google') {
-                        searchUrl += encodeURIComponent(dataUrl);
-                        window.open(searchUrl, '_blank');
-                    } else if (state.imageSearch.selectedEngine === 'bing') {
-                        searchUrl += encodeURIComponent(dataUrl);
-                        window.open(searchUrl, '_blank');
-                    } else if (state.imageSearch.selectedEngine === 'yandex') {
-                        searchUrl += encodeURIComponent(dataUrl);
-                        window.open(searchUrl, '_blank');
-                    } else {
-                        alert('该搜索引擎不支持直接上传图片，请使用百度识图或提供图片URL');
-                        return;
-                    }
-                } else {
-                    alert('请提供图片URL或上传图片');
-                    return;
-                }
-            } else if (engine.method === 'redirect') {
-                // 对于百度识图，直接跳转到上传页面
-                window.open(searchUrl, '_blank');
-            }
-            
-            closeModal(elements.imageSearchModal);
-        }
+        
 
 // 2. 修复版：打开编辑网站弹窗 (带删除功能)
         function openEditBookmarkModal(bookmarkId) {
@@ -6482,22 +5781,7 @@ html.fab-auto-hide #settingsBtn.menu-open, html.fab-auto-hide #settingsBtn.confi
                 }
             });
             
-            // === 核心逻辑：激活删除按钮 ===
-            if(delBtn) {
-                delBtn.style.display = 'block'; // 显示删除按钮
-                delBtn.onclick = function() {
-                    // 二次确认，防止手滑
-                    if(confirm(`确定要删除 "${bookmark.name}" 吗？`)) {
-                        // 执行删除
-                        state.bookmarks = state.bookmarks.filter(b => b.id !== bookmarkId);
-                        saveData();     // 保存数据
-                        renderBookmarks(); // 刷新列表
-                        
-                        // 关闭弹窗
-                        if(modal) modal.style.display = 'none';
-                    }
-                };
-            }
+            if (delBtn) delBtn.style.display = 'block';
             
             if(modal) modal.style.display = 'flex';
         }
@@ -6913,21 +6197,11 @@ html.fab-auto-hide #settingsBtn.menu-open, html.fab-auto-hide #settingsBtn.confi
         function initApp() {
             loadData();
             renderSearchEngines();
-            renderCategories();
-            applySettings();
             setupEventListeners();
             setupAuthEvents();
             
-            // 这一步虽然在本地有效，但云端数据加载是异步的
-            // 所以主要依赖 applyLoadedData 里的修复逻辑来显示内容
-            if (state.categories.length > 0) {
-                state.currentCategory = state.categories[0].id;
-                setActiveCategory(state.currentCategory, true);
-                renderBookmarks();
-            }
-            
             updateSearchEngineDisplay();
-            preloadFavicons();
+            // 图标随当前分类按需加载。
             renderIconSelector();
             renderSkinGrid();
             setRandomSearchPlaceholder();
@@ -7088,6 +6362,28 @@ html.fab-auto-hide #settingsBtn.menu-open, html.fab-auto-hide #settingsBtn.confi
 
             // 7. 功能按钮
             if (elements.exportDataBtn) elements.exportDataBtn.addEventListener('click', exportData);
+            document.getElementById('exportFullJson').onclick = () => {
+                const data = {...JSON.parse(navSnapshot()), format:'yujian-full-v1', preferences:{communityHidden:localStorage.getItem('cfg_commAutoHide')==='true', settingsHidden:localStorage.getItem('cfg_fabAutoHidden')==='true'}};
+                const url = URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+                const a = document.createElement('a'); a.href=url; a.download='屿间导航完整备份_'+new Date().toISOString().slice(0,10)+'.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+            };
+            const fullInput = document.getElementById('fullJsonInput');
+            document.getElementById('restoreFullJson').onclick = () => { fullInput.value=''; fullInput.click(); };
+            fullInput.onchange = async () => {
+                try {
+                    if (!fullInput.files[0]) return;
+                    if (navReadyOwner !== navOwner()) throw new Error('账号数据尚未加载');
+                    const data = JSON.parse(await fullInput.files[0].text());
+                    if (data.format !== 'yujian-full-v1' || !validNav(data) || data.bookmarks.some(b=>safeWebUrl(b.url)==='#') || new Set(data.categories.map(c=>c.id)).size!==data.categories.length || new Set(data.bookmarks.map(b=>b.id)).size!==data.bookmarks.length || data.bookmarks.some(b=>!data.categories.some(c=>c.id===b.categoryId))) throw new Error('备份格式或数据不合法');
+                    if (!confirm('完整恢复将替换现有分类、网站和设置，是否继续？')) return;
+                    document.getElementById('exportFullJson').click();
+                    const old = JSON.parse(navSnapshot());
+                    try { applyLoadedData(data); await saveData(); } catch(e) { applyLoadedData(old); throw e; }
+                    if (typeof data.preferences?.communityHidden==='boolean') localStorage.setItem('cfg_commAutoHide',String(data.preferences.communityHidden));
+                    if (typeof data.preferences?.settingsHidden==='boolean') localStorage.setItem('cfg_fabAutoHidden',String(data.preferences.settingsHidden));
+                    syncRightButtons(); closeModal(elements.importExportModal);
+                } catch(e) { alert('恢复失败：'+e.message); }
+            };
             if (elements.importDataBtn) elements.importDataBtn.addEventListener('click', importData);
             
             const applySkinBtn = document.getElementById('applySkinBtn');
@@ -7206,16 +6502,9 @@ html.fab-auto-hide #settingsBtn.menu-open, html.fab-auto-hide #settingsBtn.confi
             "设计": ["素材", "灵感", "模板", "配色", "字体"],
             "生活": ["购物", "美食", "健康", "旅游", "宠物"],
             "学习": ["网课", "外语", "题库", "百科", "学术"]
-        };
-        
-        // 【修改点1】清空默认数据，不再生成那40个假网站
-        const DEFAULT_GODIN_DATA = []; 
+        }; 
 
         let commState = { activeCat: '综合', activeTag: null, isMine: false, sort: 'new' };
-        
-        // 本地存储点赞状态 (模拟数据库)
-        let userActions = JSON.parse(localStorage.getItem('comm_user_actions')) || {};
-
 
 // 6. UI渲染 (分类与标签)
         function renderCommUI() {
@@ -7507,6 +6796,42 @@ function initCommunity() { renderCommUI(); }
 
 let sortableInstances = [];
 
+// CDN 不可用时，使用原生拖拽保留同分类书签排序。
+function setupNativeBookmarkDrag(grid) {
+    let dragged = null;
+    grid.querySelectorAll('.bookmark-item[data-id]').forEach(item => {
+        item.draggable = true;
+        item.addEventListener('dragstart', e => {
+            dragged = item;
+            e.dataTransfer.effectAllowed = 'move';
+            item.classList.add('dragging');
+        });
+        item.addEventListener('dragover', e => {
+            if (!dragged || dragged === item) return;
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            item.classList.add('drag-over');
+        });
+        item.addEventListener('dragleave', e => {
+            if (!item.contains(e.relatedTarget)) item.classList.remove('drag-over');
+        });
+        item.addEventListener('drop', e => {
+            if (!dragged || dragged === item) return;
+            e.preventDefault();
+            const nodes = [...grid.querySelectorAll(':scope > .bookmark-item[data-id]')];
+            const from = nodes.indexOf(dragged), to = nodes.indexOf(item);
+            if (from < to) item.after(dragged); else item.before(dragged);
+            persistGridOrder(grid);
+            item.classList.remove('drag-over');
+        });
+        item.addEventListener('dragend', () => {
+            grid.querySelectorAll('.dragging,.drag-over').forEach(node => node.classList.remove('dragging','drag-over'));
+            dragged = null;
+            state.draggingBookmarkId = null;
+        });
+    });
+}
+
 function initLinkSortable() {
     // 销毁旧实例，防止内存堆积
     sortableInstances.forEach(ins => ins.destroy());
@@ -7519,7 +6844,7 @@ function initLinkSortable() {
     const containers = document.querySelectorAll('.bookmarks-grid');
     containers.forEach(container => {
         if (typeof Sortable === 'undefined') {
-            container.querySelectorAll('.bookmark-item[data-id]').forEach(item => { if (!item.dataset.nativeDrag) { item.dataset.nativeDrag='1'; setupBookmarkDragEvents(item, state.bookmarks.find(b => String(b.id) === item.dataset.id)?.id); } });
+            setupNativeBookmarkDrag(container);
             return;
         }
         const ins = new Sortable(container, {
@@ -7689,8 +7014,7 @@ window.deleteLink = function() {
             let host;try{host=new URL(url).hostname;}catch(e){return;}
             const automatic=!custom||/(?:google\.[^/]+\/s2\/favicons|gstatic\.com\/favicon|googleusercontent\.com\/favicon)/i.test(custom);
             // V1.1.1：默认网站图标优先由本站静态目录提供，按域名匹配。
-            const presetHosts = presetIconHosts;
-            const hosted = presetHosts.has(host) ? new URL('icons/'+encodeURIComponent(host)+'.png', document.baseURI).href : null;
+            const hosted = presetIconHosts.has(host) ? new URL('icons/'+encodeURIComponent(host)+'.png', document.baseURI).href : null;
             const sources=automatic?[getFavicon(url),'https://favicon.cccyun.cc/'+encodeURIComponent(host),new URL('/favicon.ico',url).href]:[custom,getFavicon(url)];
             const key=automatic?'host:'+host:'custom:'+custom;
             // 静态图标先尝试一次；失败才进入原有 IndexedDB 与动态接口流程。
@@ -7712,7 +7036,8 @@ window.deleteLink = function() {
             document.getElementById('switchCommunity').checked = comm;
             document.getElementById('switchFab').checked = fab;
             trigger.style.removeProperty('display'); trigger.classList.remove('auto-hide-mode');
-            if (!comm) trigger.classList.remove('show');
+            trigger.classList.remove('show');
+            if (comm) document.getElementById('commDrawer').classList.remove('active');
             btn.classList.remove('auto-hide');
             btn.classList.toggle('menu-open', elements.settingsMenu.classList.contains('show'));
             btn.classList.toggle('edge-reveal', fabNear);
@@ -7724,12 +7049,8 @@ window.deleteLink = function() {
             if (zonesInstalled) return; zonesInstalled = true;
             document.addEventListener('mousemove', e => {
                 const dist = innerWidth - e.clientX, lower = e.clientY >= innerHeight * .75;
-                const trigger = document.getElementById('triggerBtn');
-                if (localStorage.getItem('cfg_commAutoHide') === 'true') {
-                    if (!lower && dist < 60) trigger.classList.add('show');
-                    else if (lower || dist > 150) trigger.classList.remove('show');
-                }
-                fabNear = lower && dist < 80; syncRightButtons();
+                const nextFabNear = lower && dist < 80;
+                if (nextFabNear !== fabNear) { fabNear = nextFabNear; syncRightButtons(); }
             });
             document.getElementById('settingsWrapper').addEventListener('pointerdown', e => {
                 if (e.pointerType !== 'mouse' && localStorage.getItem('cfg_fabAutoHidden') === 'true') { fabNear = true; syncRightButtons(); }
@@ -7741,6 +7062,7 @@ window.deleteLink = function() {
         initMouseZone();
         document.getElementById('triggerBtn').addEventListener('click', e => {
             e.stopPropagation();
+            if (document.documentElement.classList.contains('comm-auto-hide')) return;
             document.getElementById('commDrawer').classList.add('active');
             initCommunity();
         });
