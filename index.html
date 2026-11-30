@@ -6984,7 +6984,7 @@ window.deleteLink = function() {
             } catch(e){resolve(null);} });
         }
         function queueIcon(task) {return new Promise(resolve=>{iconQueue.push(async()=>{try{resolve(await task());}catch(e){resolve(null);}}); drainIcons();});}
-        function drainIcons(){while(iconRunning<5&&iconQueue.length){iconRunning++;iconQueue.shift()().finally(()=>{iconRunning--;drainIcons();});}}
+        function drainIcons(){while(iconRunning<8&&iconQueue.length){iconRunning++;iconQueue.shift()().finally(()=>{iconRunning--;drainIcons();});}}
         function checkImage(src, timeout=2200) {return new Promise(resolve=>{
             const img=new Image(); let done=false;
             const finish=v=>{if(done)return;done=true;clearTimeout(timer);img.onload=img.onerror=null;resolve(v);};
@@ -7008,21 +7008,35 @@ window.deleteLink = function() {
             }
             return null;
         }
+        // V5: local cache first; one cloud endpoint; legacy fallback for deployment outages.
+        const ICON_ENDPOINT = 'https://yujian-icons.xiuyusi001.workers.dev/favicon?domain=';
+        const iconFailureTTL = 3600000;
         function loadBookmarkIcon(div) {
-            if(div.dataset.iconStarted)return;div.dataset.iconStarted='1';
+            if(div.dataset.iconStarted)return; div.dataset.iconStarted='1';
             const url=div.dataset.iconUrl, custom=div.dataset.customIcon;
-            let host;try{host=new URL(url).hostname;}catch(e){return;}
+            let host; try {host=new URL(url).hostname;} catch(e){return;}
             const automatic=!custom||/(?:google\.[^/]+\/s2\/favicons|gstatic\.com\/favicon|googleusercontent\.com\/favicon)/i.test(custom);
-            // V1.1.1：默认网站图标优先由本站静态目录提供，按域名匹配。
-            const hosted = presetIconHosts.has(host) ? new URL('icons/'+encodeURIComponent(host)+'.png', document.baseURI).href : null;
-            const sources=automatic?[getFavicon(url),'https://favicon.cccyun.cc/'+encodeURIComponent(host),new URL('/favicon.ico',url).href]:[custom,getFavicon(url)];
             const key=automatic?'host:'+host:'custom:'+custom;
-            // 静态图标先尝试一次；失败才进入原有 IndexedDB 与动态接口流程。
+            const hosted=presetIconHosts.has(host)?new URL('icons/'+encodeURIComponent(host)+'.png',document.baseURI).href:null;
             if(!iconMemory.has(key)) iconMemory.set(key,(async()=>{
-                if(automatic && hosted){const local=await checkImage(hosted,2500);if(local)return local;}
                 const cached=await iconStore(key);
-                if(cached?.blob){const src=URL.createObjectURL(cached.blob);if(Date.now()-cached.time>30*86400000)queueIcon(()=>fetchIcon(sources,key)).then(fresh=>{if(fresh?.startsWith('blob:'))URL.revokeObjectURL(fresh);});return src;}
-                return queueIcon(()=>fetchIcon(sources,key));
+                if(cached?.blob)return URL.createObjectURL(cached.blob);
+                if(cached?.failed && cached.version===3 && Date.now()-cached.time<iconFailureTTL)return null;
+                return queueIcon(async()=>{
+                    let src=null;
+                    if(!automatic)src=await fetchIcon([custom],key);
+                    if(!src){
+                        // Worker has CORS; do not repeat the same request as an image.
+                        const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),20000);
+                        try{const r=await fetch(ICON_ENDPOINT+encodeURIComponent(host)+'&v=3',{signal:controller.signal,credentials:'omit'});
+                            if(r.ok){const blob=await r.blob();if(blob.size&&blob.size<=262144&&/^image\//.test(blob.type)){const obj=URL.createObjectURL(blob);if(await checkImage(obj)){src=obj;await iconStore(automatic?key:'host:'+host,{blob,time:Date.now()});}else URL.revokeObjectURL(obj);}}
+                            else if(r.status===404){/* Existing static and legacy sources remain available. */}
+                        }catch(e){}finally{clearTimeout(timer);}
+                    }
+                    if(!src && hosted)src=await fetchIcon([hosted],automatic?key:'host:'+host);
+                    if(!src)src=await fetchIcon([getFavicon(url),'https://favicon.cccyun.cc/'+encodeURIComponent(host),new URL('/favicon.ico',url).href],automatic?key:'host:'+host);
+                    if(!src && navigator.onLine)await iconStore(key,{failed:true,time:Date.now(),version:3});return src;
+                });
             })());
             iconMemory.get(key).then(src=>{if(!src)return;const img=new Image();img.referrerPolicy='no-referrer';img.style.cssText='width:100%;height:100%;object-fit:contain;border-radius:4px;';img.onload=()=>{div.style.background='transparent';div.style.borderRadius='0';div.replaceChildren(img);};img.src=src;});
         }
