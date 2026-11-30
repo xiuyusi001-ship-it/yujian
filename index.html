@@ -3160,6 +3160,9 @@ html.fab-auto-hide #settingsBtn.menu-open, html.fab-auto-hide #settingsBtn.confi
             </label>
         </div>
 
+        <button type="button" class="settings-item" id="refreshLocalIconsBtn" onclick="refreshLocalIcons()">
+            <i class="fas fa-sync-alt"></i> 刷新本地图标缓存
+        </button>
         <button class="settings-item" id="loginMenuBtn" style="border-top: 1px solid #eee; margin-top: 5px; color: var(--primary-color);">
             <i class="fas fa-sign-in-alt"></i> 登录 / 注册
         </button>
@@ -3881,7 +3884,6 @@ html.fab-auto-hide #settingsBtn.menu-open, html.fab-auto-hide #settingsBtn.confi
                 // 16. 网易云
                 netease: { name: '网易云', icon: 'fas fa-music', color: '#e60026', url: 'https://music.163.com/#/search/m/?s=' }
             },
-            faviconCache: {},
             currentAction: null,
             settingsBtnMode: 'settings',
             defaultIcons: [
@@ -4894,6 +4896,12 @@ html.fab-auto-hide #settingsBtn.menu-open, html.fab-auto-hide #settingsBtn.confi
         function renderIconSelector() {
             elements.iconSelector.innerHTML = '';
             
+            const auto = document.createElement('button');
+            auto.type='button'; auto.className='icon-option'; auto.dataset.icon='';
+            auto.style.cssText='grid-column:1 / -1;width:100%;height:36px;color:#333;font-size:14px;';
+            auto.textContent='恢复自动图标（真实网站图标）';
+            auto.onclick=()=>{elements.iconSelector.querySelectorAll('.icon-option').forEach(o=>o.classList.remove('selected'));auto.classList.add('selected');};
+            elements.iconSelector.appendChild(auto);
             const iconsByCategory = {};
             state.defaultIcons.forEach(icon => {
                 if (!iconsByCategory[icon.category]) {
@@ -5096,33 +5104,6 @@ html.fab-auto-hide #settingsBtn.menu-open, html.fab-auto-hide #settingsBtn.confi
             }
         }
 
-        // 预加载favicon
-        function preloadFavicons() {
-            state.bookmarks.forEach(bookmark => {
-                if (!state.faviconCache[bookmark.url]) {
-                    getFavicon(bookmark.url);
-                }
-            });
-        }
-
-        // 获取网站favicon
-        function getFavicon(url) {
-            if (state.faviconCache[url]) {
-                return state.faviconCache[url];
-            }
-            
-            try {
-                const domain = new URL(url).hostname;
-                // 修改为国内源，防止后台预加载时卡顿
-                const faviconUrl = `https://api.iowen.cn/favicon/${encodeURIComponent(domain)}.png`;
-                state.faviconCache[url] = faviconUrl;
-                return faviconUrl;
-            } catch (error) {
-                state.faviconCache[url] = null;
-                return null;
-            }
-        }
-
         // ============================================
         // 渲染函数（分类和书签）
         // ============================================
@@ -5309,42 +5290,17 @@ html.fab-auto-hide #settingsBtn.menu-open, html.fab-auto-hide #settingsBtn.confi
                 item.dataset.category = bookmark.categoryId || 0;
                 item.dataset.order = bookmark.order || 0;
 
-                // 2. 【核心】定义好看的备用图标库
-                const niceIcons = [
-                    { color: '#ff9800', icon: 'fas fa-link' },       
-                    { color: '#2196f3', icon: 'fas fa-globe-americas' }, 
-                    { color: '#4caf50', icon: 'fas fa-leaf' },       
-                    { color: '#9c27b0', icon: 'fas fa-plane' },      
-                    { color: '#e91e63', icon: 'fas fa-ticket-alt' }, 
-                    { color: '#00bcd4', icon: 'fas fa-ship' },       
-                    { color: '#ff5722', icon: 'fas fa-fire' },       
-                    { color: '#673ab7', icon: 'fas fa-passport' },   
-                    { color: '#3f51b5', icon: 'fab fa-internet-explorer' }
-                ];
-
-                const iconIndex = (bookmark.id || 0) % niceIcons.length;
-                const myNiceIcon = niceIcons[iconIndex];
-
-                // 3. 图标容器：默认直接显示"好看的彩色图标"
+                // V6: transparent placeholder; manual Font Awesome selections remain immediate.
                 const iconDiv = document.createElement('div');
                 iconDiv.className = 'bookmark-icon';
-                iconDiv.style.cssText = `background:${myNiceIcon.color}; width:32px; height:32px; flex-shrink:0; border-radius:50%; display:flex; align-items:center; justify-content:center; overflow:hidden; position:relative; transition: all 0.3s;`;
-
-                const placeholderIcon = document.createElement('i');
-                placeholderIcon.className = myNiceIcon.icon;
-                placeholderIcon.style.cssText = 'color:#fff; font-size:14px; position:absolute; z-index:1;';
-                iconDiv.appendChild(placeholderIcon);
-
-                // 4. 国内图标源、缓存与失败回退
+                iconDiv.style.cssText = 'background:transparent;width:32px;height:32px;flex-shrink:0;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;';
                 if (bookmark.customIcon && !bookmark.customIcon.includes('/') && !bookmark.customIcon.includes('.')) {
-                     iconDiv.style.background = 'transparent';
-                     const custom = document.createElement('i'); custom.className = bookmark.customIcon; custom.style.cssText='font-size:18px;color:#fff'; iconDiv.replaceChildren(custom);
-                } 
-                else {
+                    const custom = document.createElement('i'); custom.className = bookmark.customIcon;
+                    custom.style.cssText = 'font-size:18px;color:#fff'; iconDiv.appendChild(custom);
+                } else {
                     iconDiv.dataset.iconUrl = bookmark.url;
                     iconDiv.dataset.customIcon = bookmark.customIcon || '';
-                    if (String(bookmark.categoryId) === String(state.currentCategory)) loadBookmarkIcon(iconDiv);
-
+                    if (String(bookmark.categoryId) === String(state.currentCategory)) queueMicrotask(() => { if(iconDiv.isConnected) loadBookmarkIcon(iconDiv); });
                 }
 
                 // 5. 网站名称 - 修复：使用稍细的字体
@@ -5686,6 +5642,7 @@ html.fab-auto-hide #settingsBtn.menu-open, html.fab-auto-hide #settingsBtn.confi
                     section.classList.add('active');
                     section.style.display = 'block';
                     section.querySelectorAll('[data-icon-url]').forEach(loadBookmarkIcon);
+                    queueMicrotask(()=>retryVisibleIcons());
                 } else {
                     section.classList.remove('active');
                     section.style.display = 'none';
@@ -5776,7 +5733,7 @@ html.fab-auto-hide #settingsBtn.menu-open, html.fab-auto-hide #settingsBtn.confi
             // 选中图标
             document.querySelectorAll('.icon-option').forEach(option => {
                 option.classList.remove('selected');
-                if (bookmark.customIcon && option.dataset.icon === bookmark.customIcon) {
+                if (option.dataset.icon === (bookmark.customIcon || '')) {
                     option.classList.add('selected');
                 }
             });
@@ -6111,7 +6068,7 @@ html.fab-auto-hide #settingsBtn.menu-open, html.fab-auto-hide #settingsBtn.confi
             }
             
             const selectedIcon = document.querySelector('.icon-option.selected');
-            const customIcon = selectedIcon ? selectedIcon.dataset.icon : (state.bookmarks.find(b=>b.id===state.editingBookmarkId)?.customIcon || null);
+            const customIcon = selectedIcon ? (selectedIcon.dataset.icon || null) : (state.bookmarks.find(b=>b.id===state.editingBookmarkId)?.customIcon || null);
             
             if (state.editingBookmarkId) {
                 const bookmark = state.bookmarks.find(b => b.id === state.editingBookmarkId);
@@ -6943,9 +6900,7 @@ window.deleteLink = function() {
             if (save) saveData().catch(e => alert('排序保存失败：' + e.message));
         }
         // V1.1: cache binary image data separately from navigation configuration.
-        const presetIconHosts = new Set(["36kr.com", "agar.io", "ai.360.com", "aidn.jp", "chat.deepseek.com", "chat.openai.com", "chatglm.cn", "civitai.com", "claude.ai", "cli.im", "cn.bing.com", "convertio.co", "copilot.microsoft.com", "discord.com", "docs.qq.com", "freepacman.org", "gamma.app", "gemini.google.com", "h5.ele.me", "hackertyper.net", "huggingface.co", "im.qq.com", "juejin.cn", "kimi.moonshot.cn", "lanhuapp.com", "lumalabs.ai", "maimai.cn", "map.baidu.com", "map.qq.com", "mastergo.com", "metaso.cn", "movie.douban.com", "mubu.com", "music.163.com", "music.qishui.com", "neal.fun", "news.qq.com", "news.sina.com.cn", "open.spotify.com", "pan.baidu.com", "pan.quark.cn", "play.typeracer.com", "play2048.co", "poe.com", "pointerpointer.com", "quickdraw.withgoogle.com", "radio.garden", "runwayml.com", "shimo.im", "slack.com", "slither.io", "smallpdf.com", "sspai.com", "store.steampowered.com", "suno.com", "tetris.com", "tieba.baidu.com", "tinypng.com", "tongyi.aliyun.com", "translate.google.com", "twitter.com", "v.qq.com", "virtocean.com", "wallstreetcn.com", "wannianli.tianqi.com", "weather.com.cn", "weavesilk.com", "web.telegram.org", "web.whatsapp.com", "weibo.com", "www.10010.com", "www.10086.cn", "www.12306.cn", "www.189.cn", "www.3dmgame.com", "www.4399.com", "www.58.com", "www.acfun.cn", "www.agoda.com", "www.airbnb.cn", "www.airpano.com", "www.aliyundrive.com", "www.amap.com", "www.amazon.cn", "www.anjuke.com", "www.apple.com.cn", "www.bilibili.com", "www.booking.com", "www.boredbutton.com", "www.caixin.com", "www.canva.cn", "www.chinapost.com.cn", "www.coolapk.com", "www.crazygames.com", "www.csdn.net", "www.ctrip.com", "www.dangdang.com", "www.deepl.com", "www.dewu.com", "www.dianping.com", "www.douban.com", "www.doubao.com", "www.douyin.com", "www.douyu.com", "www.eastmoney.com", "www.facebook.com", "www.fang.com", "www.figma.com", "www.fliggy.com", "www.gamersky.com", "www.ganji.com", "www.gcores.com", "www.geoguessr.com", "www.goofish.com", "www.guancha.cn", "www.huxiu.com", "www.huya.com", "www.ifeng.com", "www.ikea.cn", "www.ilovepdf.com", "www.imdb.com", "www.infoq.cn", "www.instagram.com", "www.iqiyi.com", "www.ithome.com", "www.ixigua.com", "www.jd.com", "www.jiemian.com", "www.ke.com", "www.kongregate.com", "www.kuaidi100.com", "www.lanzou.com", "www.liblib.art", "www.linkedin.com", "www.ly.com", "www.mafengwo.cn", "www.meituan.com", "www.mgtv.com", "www.mi.com", "www.microsoft.com", "www.midjourney.com", "www.missevan.com", "www.netflix.com", "www.nike.com.cn", "www.people.com.cn", "www.perplexity.ai", "www.pinduoduo.com", "www.pinterest.com", "www.pixiv.net", "www.processon.com", "www.qingting.fm", "www.qunar.com", "www.reddit.com", "www.remove.bg", "www.rr.tv", "www.skype.com", "www.smzdm.com", "www.soulapp.cn", "www.taobao.com", "www.taptap.cn", "www.thepaper.cn", "www.tiktok.com", "www.tmall.com", "www.toutiao.com", "www.tripadvisor.cn", "www.tumblr.com", "www.twitch.tv", "www.uniqlo.cn", "www.uupoop.com", "www.v2ex.com", "www.vip.com", "www.vmall.com", "www.wikihow.com", "www.window-swap.com", "www.wps.cn", "www.xiachufang.com", "www.xiaohongshu.com", "www.ximalaya.com", "www.xmind.cn", "www.yikm.net", "www.youku.com", "www.youtube.com", "www.yuque.com", "www.zhihu.com", "wx.qq.com", "xinghuo.xfyun.cn", "xueqiu.com", "y.qq.com", "yiyan.baidu.com", "you.163.com", "yuanbao.tencent.com", "zh.wikipedia.org"]);
-        const iconMemory = new Map(), iconQueue = [], fontLoaded = new Set();
-        let iconRunning = 0;
+        const fontLoaded = new Set();
         const fontWeights = {'Dancing Script':700,'Pacifico':400,'Playfair Display':700,'Roboto':'400;700','Montserrat':700,'ZCOOL QingKe HuangYou':400,'Ma Shan Zheng':400,'Liu Jian Mao Cao':400,'Noto Sans SC':'300;400;500','Long Cang':400,'ZCOOL XiaoWei':400,'Caveat':700,'Shadows Into Light':400,'Fredericka the Great':400,'Special Elite':400};
         function loadNavFont(value) {
             const family = String(value||'').split(',')[0].trim().replace(/^['"]|['"]$/g,'');
@@ -6968,77 +6923,143 @@ window.deleteLink = function() {
                 return result && result.size<blob.size ? result:blob;
             } catch(e) { return blob; } finally { if(bitmap) bitmap.close(); }
         }
+        // V6: automatic icons use only our Worker; user-defined icons remain separate.
+        const ICON_ENDPOINT = 'https://yujian-icons.xiuyusi001.workers.dev/favicon?domain=';
+        const ICON_TTL = 90 * 86400000;
+        const iconMemory = new Map(), iconPending = new Map(), iconFailures = new Map(), iconQueue = [];
+        let iconRunning = 0, iconEpoch = 0, iconRetryTimer;
         const iconDB = new Promise(resolve => {
             try {
-                const req=indexedDB.open('YujianAssetsV1',1);
-                req.onupgradeneeded=()=>req.result.createObjectStore('icons');
-                req.onsuccess=()=>resolve(req.result); req.onerror=req.onblocked=()=>resolve(null);
+                const req = indexedDB.open('YujianIconsV6', 1);
+                const timer = setTimeout(() => resolve(null), 1200);
+                req.onupgradeneeded = () => req.result.createObjectStore('icons');
+                req.onsuccess = () => { clearTimeout(timer); resolve(req.result); };
+                req.onerror = req.onblocked = () => { clearTimeout(timer); resolve(null); };
             } catch(e) { resolve(null); }
         });
-        async function iconStore(key, value) {
-            const db=await iconDB; if(!db)return null;
-            return new Promise(resolve=>{ try {
-                const tx=db.transaction('icons',value===undefined?'readonly':'readwrite');
-                const req=value===undefined?tx.objectStore('icons').get(key):tx.objectStore('icons').put(value,key);
-                req.onsuccess=()=>resolve(req.result||null); req.onerror=()=>resolve(null); tx.onabort=()=>resolve(null);
-            } catch(e){resolve(null);} });
+        async function iconStore(key, value, clear = false) {
+            const db = await iconDB; if (!db) return null;
+            return new Promise(resolve => { try {
+                const tx = db.transaction('icons', value !== undefined || clear ? 'readwrite' : 'readonly');
+                const store = tx.objectStore('icons');
+                const req = clear ? store.clear() : value === undefined ? store.get(key) : store.put(value,key);
+                tx.oncomplete = () => resolve(req.result ?? true);
+                tx.onerror = tx.onabort = () => resolve(null);
+            } catch(e) { resolve(null); } });
         }
-        function queueIcon(task) {return new Promise(resolve=>{iconQueue.push(async()=>{try{resolve(await task());}catch(e){resolve(null);}}); drainIcons();});}
-        function drainIcons(){while(iconRunning<8&&iconQueue.length){iconRunning++;iconQueue.shift()().finally(()=>{iconRunning--;drainIcons();});}}
-        function checkImage(src, timeout=2200) {return new Promise(resolve=>{
-            const img=new Image(); let done=false;
-            const finish=v=>{if(done)return;done=true;clearTimeout(timer);img.onload=img.onerror=null;resolve(v);};
-            const timer=setTimeout(()=>{finish(null);img.removeAttribute('src');},timeout);
-            img.onload=()=>finish(img.naturalWidth>=8?src:null);img.onerror=()=>finish(null);img.referrerPolicy='no-referrer';img.src=src;
-        });}
-        async function fetchIcon(sources,key) {
-            for(const src of sources) {
-                if(!src)continue;
-                const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),2200);
-                try {
-                    const res=await fetch(src,{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer'});
-                    if(res.ok){const blob=await res.blob();if(blob.size>0&&blob.size<=262144&&(/^image\//.test(blob.type)||blob.type==='application/octet-stream')){
-                        const objectURL=URL.createObjectURL(blob);
-                        if(await checkImage(objectURL)){await iconStore(key,{blob,time:Date.now()});return objectURL;}
-                        URL.revokeObjectURL(objectURL);
-                    }}
-                }catch(e){}finally{clearTimeout(timer);}
-                // CORS-restricted sources still work as ordinary images, with browser HTTP cache.
-                if(await checkImage(src))return src;
+        function queueIcon(task) {
+            return new Promise(resolve => { iconQueue.push(async () => { try { resolve(await task()); } catch(e) { resolve(null); } }); drainIcons(); });
+        }
+        function drainIcons() {
+            while(iconRunning < 8 && iconQueue.length) { iconRunning++; iconQueue.shift()().finally(() => { iconRunning--; drainIcons(); }); }
+        }
+        function decodeIcon(src, timeout = 2500) {
+            return new Promise(resolve => {
+                const img = new Image(); img.referrerPolicy = 'no-referrer';
+                const finish = ok => { clearTimeout(timer); img.onload = img.onerror = null; if(!ok) img.removeAttribute('src'); resolve(ok ? img : null); };
+                const timer = setTimeout(() => finish(false), timeout);
+                img.onload = () => finish(img.naturalWidth >= 8 && img.naturalHeight >= 8);
+                img.onerror = () => finish(false); img.src = src;
+            });
+        }
+        function iconSpec(div) {
+            const custom = div.dataset.customIcon || '';
+            // Historical Google-generated URLs were automatic, not explicit Font Awesome choices.
+            const automatic = !custom || /(?:google\.[^/]+\/s2\/favicons|gstatic\.com\/favicon|googleusercontent\.com\/favicon)/i.test(custom);
+            if (!automatic) {
+                try { const u = new URL(custom, document.baseURI); if (!['http:','https:'].includes(u.protocol) && !/^data:image\//i.test(custom)) return null; } catch(e) { return null; }
+                return {key:'custom:'+custom, src:custom, custom:true};
             }
-            return null;
+            try { const u = new URL(div.dataset.iconUrl); if (!['http:','https:'].includes(u.protocol)) return null;
+                return {key:'host:'+u.hostname.toLowerCase(), src:ICON_ENDPOINT+encodeURIComponent(u.hostname.toLowerCase())+'&v=6'};
+            } catch(e) { return null; }
         }
-        // V5: local cache first; one cloud endpoint; legacy fallback for deployment outages.
-        const ICON_ENDPOINT = 'https://yujian-icons.xiuyusi001.workers.dev/favicon?domain=';
-        const iconFailureTTL = 3600000;
-        function loadBookmarkIcon(div) {
-            if(div.dataset.iconStarted)return; div.dataset.iconStarted='1';
-            const url=div.dataset.iconUrl, custom=div.dataset.customIcon;
-            let host; try {host=new URL(url).hostname;} catch(e){return;}
-            const automatic=!custom||/(?:google\.[^/]+\/s2\/favicons|gstatic\.com\/favicon|googleusercontent\.com\/favicon)/i.test(custom);
-            const key=automatic?'host:'+host:'custom:'+custom;
-            const hosted=presetIconHosts.has(host)?new URL('icons/'+encodeURIComponent(host)+'.png',document.baseURI).href:null;
-            if(!iconMemory.has(key)) iconMemory.set(key,(async()=>{
-                const cached=await iconStore(key);
-                if(cached?.blob)return URL.createObjectURL(cached.blob);
-                if(cached?.failed && cached.version===3 && Date.now()-cached.time<iconFailureTTL)return null;
-                return queueIcon(async()=>{
-                    let src=null;
-                    if(!automatic)src=await fetchIcon([custom],key);
-                    if(!src){
-                        // Worker has CORS; do not repeat the same request as an image.
-                        const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),20000);
-                        try{const r=await fetch(ICON_ENDPOINT+encodeURIComponent(host)+'&v=3',{signal:controller.signal,credentials:'omit'});
-                            if(r.ok){const blob=await r.blob();if(blob.size&&blob.size<=262144&&/^image\//.test(blob.type)){const obj=URL.createObjectURL(blob);if(await checkImage(obj)){src=obj;await iconStore(automatic?key:'host:'+host,{blob,time:Date.now()});}else URL.revokeObjectURL(obj);}}
-                            else if(r.status===404){/* Existing static and legacy sources remain available. */}
-                        }catch(e){}finally{clearTimeout(timer);}
-                    }
-                    if(!src && hosted)src=await fetchIcon([hosted],automatic?key:'host:'+host);
-                    if(!src)src=await fetchIcon([getFavicon(url),'https://favicon.cccyun.cc/'+encodeURIComponent(host),new URL('/favicon.ico',url).href],automatic?key:'host:'+host);
-                    if(!src && navigator.onLine)await iconStore(key,{failed:true,time:Date.now(),version:3});return src;
-                });
-            })());
-            iconMemory.get(key).then(src=>{if(!src)return;const img=new Image();img.referrerPolicy='no-referrer';img.style.cssText='width:100%;height:100%;object-fit:contain;border-radius:4px;';img.onload=()=>{div.style.background='transparent';div.style.borderRadius='0';div.replaceChildren(img);};img.src=src;});
+        async function validBlob(blob) {
+            if (!(blob instanceof Blob) || !blob.size || blob.size > 262144 || !/^image\//i.test(blob.type)) return false;
+            const src = URL.createObjectURL(blob); try { return !!await decodeIcon(src); } finally { URL.revokeObjectURL(src); }
+        }
+        function requestIcon(spec, epoch) {
+            if (iconPending.has(spec.key)) return iconPending.get(spec.key);
+            const task = queueIcon(async () => {
+                if (epoch !== iconEpoch) return null;
+                if (!navigator.onLine && !spec.custom) return null;
+                const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 20000);
+                let value = null, delay = 60000;
+                try {
+                    const res = await fetch(spec.src, {signal:controller.signal, credentials:'omit', referrerPolicy:'no-referrer', cache:'no-cache'});
+                    if (res.status === 404) delay = 3600000;
+                    if (res.ok) { const blob = await res.blob(); if (await validBlob(blob)) value = {blob,time:Date.now()}; }
+                } catch(e) {} finally { clearTimeout(timer); }
+                // Only explicit custom URLs may use ordinary image loading when CORS is unavailable.
+                if (!value && spec.custom && await decodeIcon(spec.src)) value = {src:spec.src,time:Date.now()};
+                if (epoch !== iconEpoch) return null;
+                if (value) { iconMemory.set(spec.key,value); iconFailures.delete(spec.key); if(value.blob) await iconStore(spec.key,value); }
+                else iconFailures.set(spec.key,Date.now()+delay);
+                return value;
+            });
+            iconPending.set(spec.key,task);
+            task.finally(() => { if(iconPending.get(spec.key)===task) iconPending.delete(spec.key); });
+            return task;
+        }
+        async function resolveIcon(spec, epoch) {
+            let cached = iconMemory.get(spec.key);
+            if (!cached) { cached = await iconStore(spec.key); if(epoch !== iconEpoch) return null; if(cached?.blob) iconMemory.set(spec.key,cached); }
+            if (cached?.blob || cached?.src) return cached;
+            if ((iconFailures.get(spec.key)||0) > Date.now()) return null;
+            return requestIcon(spec,epoch);
+        }
+        function paintIconFallback(div) {
+            const i = document.createElement('i'); i.className = 'fas fa-globe'; i.style.cssText='font-size:16px;color:var(--text-color);opacity:.55'; div.replaceChildren(i);
+            div.dataset.iconStatus = 'failed';
+        }
+        async function paintIcon(div,value,epoch,attempt) {
+            const src = value.blob ? URL.createObjectURL(value.blob) : value.src;
+            let img; try { img=await decodeIcon(src); } finally { if(value.blob) URL.revokeObjectURL(src); }
+            if (epoch!==iconEpoch || div.dataset.iconAttempt!==attempt || !div.isConnected) return false;
+            if(!img) return false;
+            img.style.cssText='width:100%;height:100%;object-fit:contain;border-radius:4px;';
+            div.replaceChildren(img); div.dataset.iconStatus='ready'; return true;
+        }
+        async function loadBookmarkIcon(div) {
+            if(div.dataset.iconStarted) return;
+            div.dataset.iconStarted='1'; div.dataset.iconStatus='loading';
+            const epoch=iconEpoch, attempt=String(Number(div.dataset.iconAttempt||0)+1); div.dataset.iconAttempt=attempt;
+            const spec=iconSpec(div);
+            const current=()=>epoch===iconEpoch && div.dataset.iconAttempt===attempt && div.isConnected;
+            try {
+                let value=spec && await resolveIcon(spec,epoch);
+                if(!current()) return;
+                let painted=value && await paintIcon(div,value,epoch,attempt);
+                if (!painted && value && spec && current()) { iconMemory.delete(spec.key); value=await requestIcon(spec,epoch); painted=value && await paintIcon(div,value,epoch,attempt); }
+                if(!current()) return;
+                if(!painted) { paintIconFallback(div); if(spec && !iconFailures.has(spec.key)) iconFailures.set(spec.key,Date.now()+60000); return; }
+                // Stale-while-revalidate: keep the displayed image until a replacement succeeds.
+                if(Date.now()-value.time>ICON_TTL && (iconFailures.get(spec.key)||0)<=Date.now()) {
+                    const fresh=await requestIcon(spec,epoch); if(fresh && current()) await paintIcon(div,fresh,epoch,attempt);
+                }
+            } catch(e) { if(current()) paintIconFallback(div); }
+        }
+        function retryVisibleIcons(force=false) {
+            if(!navigator.onLine) return;
+            document.querySelectorAll('.bookmarks-section.active [data-icon-status="failed"]').forEach(div => {
+                const spec=iconSpec(div); if(!spec) return;
+                if(force) iconFailures.delete(spec.key);
+                if((iconFailures.get(spec.key)||0)>Date.now()) return;
+                delete div.dataset.iconStarted; loadBookmarkIcon(div);
+            });
+        }
+        window.addEventListener('online',()=>retryVisibleIcons(true));
+        iconRetryTimer=setInterval(()=>{if(!document.hidden) retryVisibleIcons();},60000);
+        window.addEventListener('focus',()=>retryVisibleIcons());
+        async function refreshLocalIcons() {
+            const button=document.getElementById('refreshLocalIconsBtn'); if(button.disabled)return; button.disabled=true;
+            try {
+                iconEpoch++; iconMemory.clear(); iconFailures.clear(); iconPending.clear();
+                await iconStore(null,undefined,true);
+                document.querySelectorAll('[data-icon-url]').forEach(div=>{delete div.dataset.iconStarted; div.replaceChildren(); delete div.dataset.iconStatus;});
+                document.querySelectorAll('.bookmarks-section.active [data-icon-url]').forEach(loadBookmarkIcon);
+                alert('本地图标缓存已刷新。将重新读取云端图标，不会修改网站、账号或手动图标设置。');
+            } finally {button.disabled=false;}
         }
         let zonesInstalled = false;
         let fabNear = false;
