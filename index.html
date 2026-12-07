@@ -5294,7 +5294,7 @@ html.fab-auto-hide #settingsBtn.menu-open, html.fab-auto-hide #settingsBtn.confi
                 item.dataset.category = bookmark.categoryId || 0;
                 item.dataset.order = bookmark.order || 0;
 
-                // V6: transparent placeholder; manual Font Awesome selections remain immediate.
+                // V7: immediate text placeholder; manual Font Awesome selections remain immediate.
                 const iconDiv = document.createElement('div');
                 iconDiv.className = 'bookmark-icon';
                 iconDiv.style.cssText = 'background:transparent;width:32px;height:32px;flex-shrink:0;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;';
@@ -5305,6 +5305,7 @@ html.fab-auto-hide #settingsBtn.menu-open, html.fab-auto-hide #settingsBtn.confi
                     iconDiv.dataset.iconUrl = bookmark.url;
                     iconDiv.dataset.iconName = bookmark.name || '';
                     iconDiv.dataset.customIcon = bookmark.customIcon || '';
+                    paintIconFallback(iconDiv);
                     if (String(bookmark.categoryId) === String(state.currentCategory)) queueMicrotask(() => { if(iconDiv.isConnected) loadBookmarkIcon(iconDiv); });
                 }
 
@@ -5647,7 +5648,7 @@ html.fab-auto-hide #settingsBtn.menu-open, html.fab-auto-hide #settingsBtn.confi
                     section.classList.add('active');
                     section.style.display = 'block';
                     section.querySelectorAll('[data-icon-url]').forEach(loadBookmarkIcon);
-                    queueMicrotask(()=>retryVisibleIcons());
+                    queueMicrotask(()=>{drainIcons();retryVisibleIcons();});
                 } else {
                     section.classList.remove('active');
                     section.style.display = 'none';
@@ -6931,7 +6932,10 @@ window.deleteLink = function() {
         // V6: automatic icons use only our Worker; user-defined icons remain separate.
         const ICON_ENDPOINT = 'https://yujian-icons.xiuyusi001.workers.dev/favicon?domain=';
         const ICON_TTL = 90 * 86400000;
-        const ICON_RETRY_DELAYS = [5000, 15000, 60000];
+        const ICON_FAILURE_MIN = 15000;
+        const ICON_FAILURE_VERSION = 9;
+        let iconLimit = 6, iconThrottleUntil = 0, iconSuccesses = 0;
+        const ICON_FAILURE_MISSING = 86400000;
         const iconMemory = new Map(), iconPending = new Map(), iconFailures = new Map(), iconQueue = [];
         let iconRunning = 0, iconEpoch = 0, iconRetryTimer;
         const iconDB = new Promise(resolve => {
@@ -6953,11 +6957,22 @@ window.deleteLink = function() {
                 tx.onerror = tx.onabort = () => resolve(null);
             } catch(e) { resolve(null); } });
         }
-        function queueIcon(task) {
-            return new Promise(resolve => { iconQueue.push(async () => { try { resolve(await task()); } catch(e) { resolve(null); } }); drainIcons(); });
+        function activeIconKeys() {
+            return new Set([...document.querySelectorAll('.bookmarks-section.active [data-icon-url]')].map(d=>iconSpec(d)?.key).filter(Boolean));
+        }
+        function queueIcon(spec, epoch, task) {
+            return new Promise(resolve => { iconQueue.push({spec,epoch,task,resolve}); drainIcons(); });
         }
         function drainIcons() {
-            while(iconRunning < 8 && iconQueue.length) { iconRunning++; iconQueue.shift()().finally(() => { iconRunning--; drainIcons(); }); }
+            const active = activeIconKeys();
+            for(let i=iconQueue.length-1;i>=0;i--) {
+                const job=iconQueue[i];
+                if(job.epoch!==iconEpoch || !active.has(job.spec.key)) { iconQueue.splice(i,1); job.resolve(null); }
+            }
+            while(iconRunning < iconLimit && iconQueue.length) {
+                const job=iconQueue.shift(); iconRunning++;
+                Promise.resolve().then(job.task).then(job.resolve,()=>job.resolve(null)).finally(()=>{iconRunning--;drainIcons();});
+            }
         }
         function decodeIcon(src, timeout = 2500) {
             return new Promise(resolve => {
@@ -6986,24 +7001,32 @@ window.deleteLink = function() {
         }
         function requestIcon(spec, epoch) {
             if (iconPending.has(spec.key)) return iconPending.get(spec.key);
-            const task = queueIcon(async () => {
+            const task = queueIcon(spec, epoch, async () => {
                 if (epoch !== iconEpoch) return null;
                 if ((iconFailures.get(spec.key)||0)>Date.now()) return null;
-                if (!navigator.onLine && !spec.custom) return null;
-                const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 15000);
-                let value = null, delay = 2500;
+                if (!navigator.onLine || (!spec.custom && Date.now()<iconThrottleUntil)) return null;
+                const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 6000);
+                let value = null, delay = ICON_FAILURE_MIN, persistent = false;
                 try {
                     const res = await fetch(spec.src, {signal:controller.signal, credentials:'omit', referrerPolicy:'no-referrer', cache:'default'});
-                    if (res.status === 404) delay = 3600000;
-                    else if (res.status === 429) delay = Math.max(60000, (Number(res.headers.get('Retry-After')) || 60)*1000);
-                    else if (!res.ok) delay = 5000;
-                    if (res.ok) { const blob = await res.blob(); if (await validBlob(blob)) value = {blob,time:Date.now()}; }
-                } catch(e) { delay = 2500; } finally { clearTimeout(timer); }
+                    if (res.status === 404 || res.status === 410) { persistent = res.headers.get('X-Icon-Status') === 'missing'; delay = persistent ? Math.max(10000, (Number(res.headers.get('Retry-After')) || 86400)*1000) : 60000; }
+                    else if (res.status === 429) {
+                        delay = Math.max(30000, (Number(res.headers.get('Retry-After')) || 0)*1000, (Date.parse(res.headers.get('Retry-After')) || 0)-Date.now());
+                        if(!spec.custom) { iconLimit=3; iconSuccesses=0; }
+                    } else if (res.status === 202) delay = Math.max(10000,(Number(res.headers.get('Retry-After'))||10)*1000);
+                    else if (!res.ok) delay = Math.max(15000,(Number(res.headers.get('Retry-After'))||0)*1000);
+                    if (res.ok && res.status !== 202) { const blob = await res.blob(); if (await validBlob(blob)) value = {blob,time:Date.now()}; }
+                } catch(e) { delay = ICON_FAILURE_MIN; } finally { clearTimeout(timer); }
                 // Only explicit custom URLs may use ordinary image loading when CORS is unavailable.
                 if (!value && spec.custom && await decodeIcon(spec.src)) value = {src:spec.src,time:Date.now()};
                 if (epoch !== iconEpoch) return null;
-                if (value) { iconMemory.set(spec.key,value); iconFailures.delete(spec.key); if(value.blob) await iconStore(spec.key,value); }
-                else iconFailures.set(spec.key,Date.now()+delay);
+                if (value) { if(!spec.custom && ++iconSuccesses>=8) {iconLimit=Math.min(10,iconLimit+1);iconSuccesses=0;} iconMemory.set(spec.key,value); iconFailures.delete(spec.key); if(value.blob) await iconStore(spec.key,value); }
+                else {
+                    const retryAt = Date.now()+delay;
+                    iconFailures.set(spec.key,retryAt);
+                    const previous = iconMemory.get(spec.key);
+                    if(persistent) await iconStore(spec.key,{...(previous || {}),retryAt,failureVersion:ICON_FAILURE_VERSION});
+                }
                 return value;
             });
             iconPending.set(spec.key,task);
@@ -7012,40 +7035,21 @@ window.deleteLink = function() {
         }
         async function resolveIcon(spec, epoch) {
             let cached = iconMemory.get(spec.key);
-            if (!cached) { cached = await iconStore(spec.key); if(epoch !== iconEpoch) return null; if(cached?.blob) iconMemory.set(spec.key,cached); }
+            if (!cached) { cached = await iconStore(spec.key); if(epoch !== iconEpoch) return null; if(cached?.blob || cached?.src) iconMemory.set(spec.key,cached); if(cached?.failureVersion===ICON_FAILURE_VERSION && cached?.retryAt > Date.now()) iconFailures.set(spec.key,cached.retryAt); }
             if (cached?.blob || cached?.src) return cached;
             if ((iconFailures.get(spec.key)||0) > Date.now()) return null;
             return requestIcon(spec,epoch);
         }
-        function paintIconLoading(div) {
-            const box = document.createElement('div');
-            box.style.cssText='width:18px;height:18px;border-radius:5px;background:rgba(128,128,128,.14);position:relative;overflow:hidden;';
-            const bar = document.createElement('div');
-            bar.style.cssText='position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.55),rgba(255,255,255,0));animation:iconShimmer 1.2s infinite;';
-            box.appendChild(bar); div.replaceChildren(box); div.dataset.iconStatus = 'loading';
-        }
         function paintIconFallback(div) {
             const name = String(div.dataset.iconName || '').trim() || '网站';
             const letters = name.match(/^[A-Za-z0-9]+/);
-            const label = letters ? letters[0].slice(0,2).toUpperCase() : Array.from(name)[0];
+            const label = letters ? letters[0].slice(0,1).toUpperCase() : Array.from(name)[0];
             const palette = ['#5268bd','#167d88','#8b5b79','#986b36','#49775d','#7457a2','#376d9b','#aa574d'];
-            let hash=0; for(const c of name) hash=(Math.imul(hash,31)+c.codePointAt(0))>>>0;
+            let colorKey=name; try { colorKey=new URL(div.dataset.iconUrl).hostname.toLowerCase(); } catch(e) {}
+            let hash=0; for(const c of colorKey) hash=(Math.imul(hash,31)+c.codePointAt(0))>>>0;
             const tile=document.createElement('span'); tile.textContent=label;
             tile.style.cssText='width:100%;height:100%;display:flex;align-items:center;justify-content:center;border-radius:7px;color:#fff;font-size:15px;font-weight:700;line-height:1;background:'+palette[hash%palette.length];
             div.replaceChildren(tile); div.dataset.iconStatus='failed';
-        }
-        function scheduleIconRetry(div, delay) {
-            clearTimeout(div._iconRetryTimer);
-            const spec=iconSpec(div); if(!spec) return;
-            const epoch=iconEpoch;
-            delay=Math.max(delay,(iconFailures.get(spec.key)||0)-Date.now()+100);
-            // Long cooldowns are handled by the visibility/focus retry loop.
-            if(delay>60000) return;
-            div._iconRetryTimer=setTimeout(()=>{
-                if(epoch!==iconEpoch || !div.isConnected || !navigator.onLine || document.hidden || !div.closest('.bookmarks-section.active')) return;
-                if((iconFailures.get(spec.key)||0)>Date.now()) return;
-                delete div.dataset.iconStarted; loadBookmarkIcon(div);
-            },delay);
         }
         async function paintIcon(div,value,epoch,attempt) {
             const src = value.blob ? URL.createObjectURL(value.blob) : value.src;
@@ -7061,9 +7065,9 @@ window.deleteLink = function() {
             const epoch=iconEpoch, attempt=String(Number(div.dataset.iconAttempt||0)+1); div.dataset.iconAttempt=attempt;
             const spec=iconSpec(div);
             const current=()=>epoch===iconEpoch && div.dataset.iconAttempt===attempt && div.isConnected;
-            const failCount=Number(div.dataset.iconFailCount||0);
             if (!spec) { paintIconFallback(div); return; }
-            if (!iconMemory.has(spec.key) && div.dataset.iconStatus !== 'failed') paintIconLoading(div);
+            if (div.dataset.iconStatus !== 'ready' && !div.firstChild) paintIconFallback(div);
+            div.dataset.iconStatus = 'loading';
             try {
                 let value=await resolveIcon(spec,epoch);
                 if(!current()) return;
@@ -7071,23 +7075,21 @@ window.deleteLink = function() {
                 if (!painted && value && current()) { iconMemory.delete(spec.key); value=await requestIcon(spec,epoch); painted=value && await paintIcon(div,value,epoch,attempt); }
                 if(!current()) return;
                 if(!painted) {
-                    const nextFail=failCount+1; div.dataset.iconFailCount=String(nextFail);
-                    if(!iconFailures.has(spec.key)) iconFailures.set(spec.key,Date.now()+5000);
-                    paintIconFallback(div);
-                    if(nextFail<=3) scheduleIconRetry(div,ICON_RETRY_DELAYS[Math.min(nextFail-1,2)]);
+                    div.dataset.iconStatus=div.querySelector('img')?'ready':'failed';
+                    delete div.dataset.iconStarted;
                     return;
                 }
-                div.dataset.iconFailCount = '0';
                 // Stale-while-revalidate: keep the displayed image until a replacement succeeds.
                 if(Date.now()-value.time>ICON_TTL && (iconFailures.get(spec.key)||0)<=Date.now()) {
                     const fresh=await requestIcon(spec,epoch); if(fresh && current()) await paintIcon(div,fresh,epoch,attempt);
                 }
             } catch(e) {
-                if(current()) { paintIconFallback(div); if(!iconFailures.has(spec.key)) iconFailures.set(spec.key,Date.now()+15000); }
+                if(current()) { div.dataset.iconStatus=div.querySelector('img')?'ready':'failed'; delete div.dataset.iconStarted; }
             }
         }
         function retryVisibleIcons(force=false) {
-            if(!navigator.onLine) return;
+            if(!navigator.onLine || Date.now()<iconThrottleUntil) return;
+            drainIcons();
             document.querySelectorAll('.bookmarks-section.active [data-icon-status="failed"]').forEach(div => {
                 const spec=iconSpec(div); if(!spec) return;
                 // Respect server cooldown even after reconnect.
@@ -7096,14 +7098,16 @@ window.deleteLink = function() {
             });
         }
         window.addEventListener('online',()=>retryVisibleIcons(true));
-        iconRetryTimer=setInterval(()=>{if(!document.hidden) retryVisibleIcons();},60000);
+        iconRetryTimer=setInterval(()=>{if(!document.hidden) retryVisibleIcons();},10000);
         window.addEventListener('focus',()=>retryVisibleIcons());
         async function refreshLocalIcons() {
             const button=document.getElementById('refreshLocalIconsBtn'); if(button.disabled)return; button.disabled=true;
             try {
-                iconEpoch++; iconMemory.clear(); iconFailures.clear(); iconPending.clear();
+                iconEpoch++; iconThrottleUntil=0; iconLimit=6; iconSuccesses=0; drainIcons(); const pending=[...iconPending.values()];
+                iconMemory.clear(); iconFailures.clear(); iconPending.clear();
+                await Promise.allSettled(pending);
                 await iconStore(null,undefined,true);
-                document.querySelectorAll('[data-icon-url]').forEach(div=>{clearTimeout(div._iconRetryTimer); delete div.dataset.iconStarted; delete div.dataset.iconFailCount; div.replaceChildren(); delete div.dataset.iconStatus;});
+                document.querySelectorAll('[data-icon-url]').forEach(div=>{clearTimeout(div._iconRetryTimer); delete div.dataset.iconStarted; delete div.dataset.iconFailCount; if(div.dataset.iconStatus !== 'ready') paintIconFallback(div);});
                 document.querySelectorAll('.bookmarks-section.active [data-icon-url]').forEach(loadBookmarkIcon);
                 alert('本地图标缓存已刷新。将重新读取云端图标，不会修改网站、账号或手动图标设置。');
             } finally {button.disabled=false;}
