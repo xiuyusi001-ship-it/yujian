@@ -3164,6 +3164,9 @@ html.fab-auto-hide #settingsBtn.menu-open, html.fab-auto-hide #settingsBtn.confi
             </label>
         </div>
 
+        <button type="button" class="settings-item" id="refreshLocalIconsBtn" onclick="refreshLocalIcons()">
+            <i class="fas fa-sync-alt"></i> 刷新本地图标缓存
+        </button>
         <button class="settings-item" id="loginMenuBtn" style="border-top: 1px solid #eee; margin-top: 5px; color: var(--primary-color);">
             <i class="fas fa-sign-in-alt"></i> 登录 / 注册
         </button>
@@ -6926,13 +6929,14 @@ window.deleteLink = function() {
                 return result && result.size<blob.size ? result:blob;
             } catch(e) { return blob; } finally { if(bitmap) bitmap.close(); }
         }
-        // V6: automatic icons use only our Worker; user-defined icons remain separate.
+        // V10: Worker cache first, safe browser-side official icon fallback.
         const ICON_ENDPOINT = 'https://yujian-icons.xiuyusi001.workers.dev/favicon?domain=';
         const ICON_TTL = 90 * 86400000;
-        const ICON_FAILURE_MIN = 15000;
-        const ICON_FAILURE_VERSION = 9;
+        const ICON_FAILURE_MIN = 3000;
+        const ICON_FAILURE_VERSION = 10;
         let iconLimit = 6, iconThrottleUntil = 0, iconSuccesses = 0;
-        const ICON_FAILURE_MISSING = 86400000;
+        const ICON_FAILURE_MISSING = 300000;
+        const iconFailCounts = new Map(), officialAttempts = new Map();
         const iconMemory = new Map(), iconPending = new Map(), iconFailures = new Map(), iconQueue = [];
         let iconRunning = 0, iconEpoch = 0, iconRetryTimer;
         const iconDB = new Promise(resolve => {
@@ -6989,12 +6993,54 @@ window.deleteLink = function() {
                 return {key:'custom:'+custom, src:custom, custom:true};
             }
             try { const u = new URL(div.dataset.iconUrl); if (!['http:','https:'].includes(u.protocol)) return null;
-                return {key:'host:'+u.hostname.toLowerCase(), src:ICON_ENDPOINT+encodeURIComponent(u.hostname.toLowerCase())+'&v=62'};
+                return {key:'host:'+u.hostname.toLowerCase(), src:ICON_ENDPOINT+encodeURIComponent(u.hostname.toLowerCase())+'&v=63', origin:u.origin};
             } catch(e) { return null; }
         }
         async function validBlob(blob) {
             if (!(blob instanceof Blob) || !blob.size || blob.size > 262144 || !/^image\//i.test(blob.type)) return false;
             const src = URL.createObjectURL(blob); try { return !!await decodeIcon(src); } finally { URL.revokeObjectURL(src); }
+        }
+        function officialUrl(raw, base) {
+            try {
+                const u = new URL(raw, base);
+                if (u.protocol !== 'https:' || u.port || u.username || u.password || !/^(?:[a-z0-9-]+\.)+[a-z][a-z0-9-]*$/i.test(u.hostname) || /\.(local|localhost|internal|test|invalid|onion)$/i.test(u.hostname)) return null;
+                return u.href;
+            } catch(e) { return null; }
+        }
+        async function officialIcon(spec) {
+            const base = officialUrl('/', spec.origin);
+            if (!base || (officialAttempts.get(spec.key)||0)>Date.now()) return null;
+            officialAttempts.set(spec.key,Date.now()+60000);
+            const controller = new AbortController(), timer = setTimeout(()=>controller.abort(),6500);
+            const get = async (url, max) => {
+                if (!url) return null;
+                try {
+                    const res=await fetch(url,{signal:controller.signal,mode:'cors',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer'});
+                    if(!res.ok || !res.body || Number(res.headers.get('content-length'))>max) { await res.body?.cancel(); return null; }
+                    const reader=res.body.getReader(), chunks=[]; let n=0;
+                    while(true){const {done,value}=await reader.read();if(done)break;n+=value.length;if(n>max){await reader.cancel();return null;}chunks.push(value);}
+                    return new Blob(chunks,{type:res.headers.get('content-type')?.split(';')[0]||''});
+                } catch(e){return null;}
+            };
+            const image = async url => {
+                const blob=await get(url,262144);
+                return blob && await validBlob(blob) ? {blob,time:Date.now()} : null;
+            };
+            try {
+                const candidates=['/favicon.ico','/favicon.png','/favicon.svg','/apple-touch-icon.png'].map(x=>officialUrl(x,base));
+                const page=async()=>{
+                    const html=await get(base,262144); if(!html || !/html/i.test(html.type))return null;
+                    // Parse in an inert template, never attach remote markup to the document.
+                    const template=document.createElement('template'); template.innerHTML=await html.text();
+                    const links=[...template.content.querySelectorAll('link[href]')];
+                    const icons=links.filter(l=>/(^|\s)(icon|apple-touch-icon|apple-touch-icon-precomposed)(\s|$)/i.test(l.rel)).map(l=>officialUrl(l.getAttribute('href'),base)).filter(Boolean).slice(0,5);
+                    const manifest=links.find(l=>l.rel.toLowerCase()==='manifest');
+                    if(manifest){const mu=officialUrl(manifest.getAttribute('href'),base);const mb=await get(mu,65536);if(mb)try{const m=JSON.parse(await mb.text());for(const i of (Array.isArray(m.icons)?m.icons:[]).slice(0,4)){const u=officialUrl(i.src,mu);if(u)icons.push(u);}}catch(e){}}
+                    return firstIcon(icons);
+                };
+                const firstIcon=async urls=>{try{return await Promise.any([...new Set(urls)].map(async u=>{const v=await image(u);if(!v)throw Error('no icon');return v;}));}catch(e){return null;}};
+                try{return await Promise.any([firstIcon(candidates),page()].map(async x=>{const v=await x;if(!v)throw Error('no icon');return v;}));}catch(e){return null;}
+            } finally {clearTimeout(timer);controller.abort();}
         }
         function requestIcon(spec, epoch) {
             if (iconPending.has(spec.key)) return iconPending.get(spec.key);
@@ -7004,23 +7050,26 @@ window.deleteLink = function() {
                 if (!navigator.onLine || (!spec.custom && Date.now()<iconThrottleUntil)) return null;
                 const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 6000);
                 let value = null, delay = ICON_FAILURE_MIN, persistent = false;
+                const count=iconFailCounts.get(spec.key)||0;
+                delay=[3000,10000,30000][Math.min(count,2)];
                 try {
                     const res = await fetch(spec.src, {signal:controller.signal, credentials:'omit', referrerPolicy:'no-referrer', cache:'default'});
-                    if (res.status === 404 || res.status === 410) { persistent = res.headers.get('X-Icon-Status') === 'missing'; delay = persistent ? Math.max(10000, (Number(res.headers.get('Retry-After')) || 86400)*1000) : 60000; }
+                    if (res.status === 404 || res.status === 410) { persistent = res.headers.get('X-Icon-Status') === 'missing'; delay = persistent ? Math.max(10000, (Number(res.headers.get('Retry-After')) || 300)*1000) : 30000; }
                     else if (res.status === 429) {
                         delay = Math.max(30000, (Number(res.headers.get('Retry-After')) || 0)*1000, (Date.parse(res.headers.get('Retry-After')) || 0)-Date.now());
                         if(!spec.custom) { iconLimit=3; iconSuccesses=0; }
-                    } else if (res.status === 202) delay = Math.max(10000,(Number(res.headers.get('Retry-After'))||10)*1000);
-                    else if (!res.ok) delay = Math.max(15000,(Number(res.headers.get('Retry-After'))||0)*1000);
+                    } else if (res.status === 202) delay = Math.max(2000,(Number(res.headers.get('Retry-After'))||2)*1000);
+                    else if (!res.ok) delay = Math.max(delay,(Number(res.headers.get('Retry-After'))||0)*1000);
                     if (res.ok && res.status !== 202) { const blob = await res.blob(); if (await validBlob(blob)) value = {blob,time:Date.now()}; }
-                } catch(e) { delay = ICON_FAILURE_MIN; } finally { clearTimeout(timer); }
-                // Only explicit custom URLs may use ordinary image loading when CORS is unavailable.
+                } catch(e) { /* retain progressive retry delay */ } finally { clearTimeout(timer); }
+                // Official fallback is browser-side only: no arbitrary server-side URL fetching.
+                if (!value && !spec.custom && epoch===iconEpoch) value=await officialIcon(spec);
                 if (!value && spec.custom && await decodeIcon(spec.src)) value = {src:spec.src,time:Date.now()};
                 if (epoch !== iconEpoch) return null;
-                if (value) { if(!spec.custom && ++iconSuccesses>=8) {iconLimit=Math.min(10,iconLimit+1);iconSuccesses=0;} iconMemory.set(spec.key,value); iconFailures.delete(spec.key); if(value.blob) await iconStore(spec.key,value); }
+                if (value) { if(!spec.custom && ++iconSuccesses>=8) {iconLimit=Math.min(10,iconLimit+1);iconSuccesses=0;} iconMemory.set(spec.key,value); iconFailures.delete(spec.key); iconFailCounts.delete(spec.key); if(value.blob) await iconStore(spec.key,value); }
                 else {
                     const retryAt = Date.now()+delay;
-                    iconFailures.set(spec.key,retryAt);
+                    iconFailures.set(spec.key,retryAt); iconFailCounts.set(spec.key,count+1);
                     const previous = iconMemory.get(spec.key);
                     if(persistent) await iconStore(spec.key,{...(previous || {}),retryAt,failureVersion:ICON_FAILURE_VERSION});
                 }
@@ -7069,19 +7118,19 @@ window.deleteLink = function() {
                 let value=await resolveIcon(spec,epoch);
                 if(!current()) return;
                 let painted=value && await paintIcon(div,value,epoch,attempt);
-                if (!painted && value && current()) { iconMemory.delete(spec.key); value=await requestIcon(spec,epoch); painted=value && await paintIcon(div,value,epoch,attempt); }
+                if (!painted && value && current()) { iconMemory.delete(spec.key); await iconStore(spec.key,null); value=await requestIcon(spec,epoch); painted=value && await paintIcon(div,value,epoch,attempt); }
                 if(!current()) return;
                 if(!painted) {
-                    div.dataset.iconStatus=div.querySelector('img')?'ready':'failed';
+                    div.dataset.iconStatus='failed';
                     delete div.dataset.iconStarted;
                     return;
                 }
                 // Stale-while-revalidate: keep the displayed image until a replacement succeeds.
                 if(Date.now()-value.time>ICON_TTL && (iconFailures.get(spec.key)||0)<=Date.now()) {
-                    const fresh=await requestIcon(spec,epoch); if(fresh && current()) await paintIcon(div,fresh,epoch,attempt);
+                    const fresh=await requestIcon(spec,epoch); if(current() && (!fresh || !await paintIcon(div,fresh,epoch,attempt))) { div.dataset.iconStatus='failed'; delete div.dataset.iconStarted; }
                 }
             } catch(e) {
-                if(current()) { div.dataset.iconStatus=div.querySelector('img')?'ready':'failed'; delete div.dataset.iconStarted; }
+                if(current()) { div.dataset.iconStatus='failed'; delete div.dataset.iconStarted; }
             }
         }
         function retryVisibleIcons(force=false) {
@@ -7095,18 +7144,19 @@ window.deleteLink = function() {
             });
         }
         window.addEventListener('online',()=>retryVisibleIcons(true));
-        iconRetryTimer=setInterval(()=>{if(!document.hidden) retryVisibleIcons();},10000);
+        iconRetryTimer=setInterval(()=>{if(!document.hidden) retryVisibleIcons();},2000);
+        document.addEventListener('visibilitychange',()=>{if(!document.hidden) retryVisibleIcons();});
         window.addEventListener('focus',()=>retryVisibleIcons());
         async function refreshLocalIcons() {
             const button=document.getElementById('refreshLocalIconsBtn'); if(button.disabled)return; button.disabled=true;
             try {
                 iconEpoch++; iconThrottleUntil=0; iconLimit=6; iconSuccesses=0; drainIcons(); const pending=[...iconPending.values()];
-                iconMemory.clear(); iconFailures.clear(); iconPending.clear();
+                iconMemory.clear(); iconFailures.clear(); iconFailCounts.clear(); officialAttempts.clear(); iconPending.clear();
                 await Promise.allSettled(pending);
                 await iconStore(null,undefined,true);
                 document.querySelectorAll('[data-icon-url]').forEach(div=>{clearTimeout(div._iconRetryTimer); delete div.dataset.iconStarted; delete div.dataset.iconFailCount; if(div.dataset.iconStatus !== 'ready') paintIconFallback(div);});
                 document.querySelectorAll('.bookmarks-section.active [data-icon-url]').forEach(loadBookmarkIcon);
-                alert('本地图标缓存已刷新。将重新读取云端图标，不会修改网站、账号或手动图标设置。');
+                alert('本地图标缓存已刷新。缺失图标将自动补查，服务端限流及短暂冷却仍有效。不会修改网站、账号或手动图标设置。');
             } finally {button.disabled=false;}
         }
         let zonesInstalled = false;
