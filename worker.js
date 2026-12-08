@@ -50,6 +50,7 @@ async function serve(host,request,env,ctx){
  const hit=await cache.match(cacheKey);if(hit){const hh=new Headers(hit.headers);for(const [k,v] of Object.entries(H))hh.set(k,v);return new Response(hit.body,{status:hit.status,headers:hh});}
  const result=await lookup(host,env);
  if(result.old){const res=reply(result.old.body,200,{'Content-Type':result.old.httpMetadata?.contentType||'application/octet-stream','Cache-Control':'public, max-age=86400'});ctx.waitUntil(cache.put(cacheKey,res.clone()).catch(()=>{}));return res;}
+ if(u.searchParams.get('cacheOnly')==='1')return reply(null,204,{'Cache-Control':'no-store'});
  if(result.state)return status(result.state,result.state==='pending'?2:result.seconds);
  return enqueue(host,env,result.job,request.headers.get('CF-Connecting-IP')||'unknown');
 }
