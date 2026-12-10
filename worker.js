@@ -1,3 +1,4 @@
+// Yujian Icons - R2 PNG Support
 const MAX = 262144;
 const H = {'Access-Control-Allow-Origin':'*','Access-Control-Expose-Headers':'X-Icon-Status, Retry-After','X-Content-Type-Options':'nosniff','Cross-Origin-Resource-Policy':'cross-origin'};
 const allowed = new Set(['icons.duckduckgo.com','www.google.com','t0.gstatic.com','t1.gstatic.com','t2.gstatic.com','t3.gstatic.com','encrypted-tbn0.gstatic.com','api.iowen.cn','favicon.cccyun.cc','a.favicon.im','favicon.im','icons.bitwarden.net']);
