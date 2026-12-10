@@ -1456,7 +1456,8 @@
             z-index: 2000;
             justify-content: center;
             align-items: center;
-            backdrop-filter: blur(5px);
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
         }
 
         .modal-content {
@@ -1589,6 +1590,8 @@
             gap: 8px;
             margin-top: 10px;
             max-height: 180px;
+            min-width: 0;
+            overflow-x: hidden;
             overflow-y: auto;
             padding: 8px;
         }
@@ -2979,6 +2982,8 @@ html.comm-auto-hide #triggerBtn {
 
     </style>
 <style>
+/* Avoid GPU backdrop-filter seams while a modal is open. */
+body:has(.modal[style*="flex"]) :is(.search-box,.engine-grid,.edit-btn-small,.bookmark-edit-btn,.settings-btn,.settings-menu,.trigger-btn) { backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
 html.fab-auto-hide #settingsBtn:not(.menu-open):not(.confirm-mode):not(.edge-reveal) { opacity:0 !important; transform:scale(.4) rotate(-90deg) !important; pointer-events:none !important; }
 html.fab-auto-hide #settingsBtn.menu-open, html.fab-auto-hide #settingsBtn.confirm-mode, html.fab-auto-hide #settingsBtn.edge-reveal { opacity:1 !important; transform:scale(1) !important; pointer-events:auto !important; }
 </style>
@@ -3164,9 +3169,6 @@ html.fab-auto-hide #settingsBtn.menu-open, html.fab-auto-hide #settingsBtn.confi
             </label>
         </div>
 
-        <button type="button" class="settings-item" id="refreshLocalIconsBtn" onclick="refreshLocalIcons()">
-            <i class="fas fa-sync-alt"></i> 刷新本地图标缓存
-        </button>
         <button class="settings-item" id="loginMenuBtn" style="border-top: 1px solid #eee; margin-top: 5px; color: var(--primary-color);">
             <i class="fas fa-sign-in-alt"></i> 登录 / 注册
         </button>
@@ -4900,12 +4902,6 @@ html.fab-auto-hide #settingsBtn.menu-open, html.fab-auto-hide #settingsBtn.confi
         function renderIconSelector() {
             elements.iconSelector.innerHTML = '';
             
-            const auto = document.createElement('button');
-            auto.type='button'; auto.className='icon-option'; auto.dataset.icon='';
-            auto.style.cssText='grid-column:1 / -1;width:100%;height:36px;color:#333;font-size:14px;';
-            auto.textContent='恢复自动图标（真实网站图标）';
-            auto.onclick=()=>{elements.iconSelector.querySelectorAll('.icon-option').forEach(o=>o.classList.remove('selected'));auto.classList.add('selected');};
-            elements.iconSelector.appendChild(auto);
             const iconsByCategory = {};
             state.defaultIcons.forEach(icon => {
                 if (!iconsByCategory[icon.category]) {
@@ -4932,10 +4928,10 @@ html.fab-auto-hide #settingsBtn.menu-open, html.fab-auto-hide #settingsBtn.confi
                     iconOption.title = category;
                     
                     iconOption.addEventListener('click', () => {
-                        document.querySelectorAll('.icon-option').forEach(option => {
-                            option.classList.remove('selected');
-                        });
-                        iconOption.classList.add('selected');
+                        const wasSelected = iconOption.classList.contains('selected');
+                        state.iconChoiceTouched = true;
+                        elements.iconSelector.querySelectorAll('.icon-option').forEach(option => option.classList.remove('selected'));
+                        if (!wasSelected) iconOption.classList.add('selected');
                     });
                     
                     elements.iconSelector.appendChild(iconOption);
@@ -5723,6 +5719,7 @@ html.fab-auto-hide #settingsBtn.menu-open, html.fab-auto-hide #settingsBtn.confi
             if (!bookmark) return;
             
             state.editingBookmarkId = bookmarkId;
+            state.iconChoiceTouched = false;
             
             // 获取元素
             const nameInput = document.getElementById('editBookmarkName');
@@ -5752,6 +5749,7 @@ html.fab-auto-hide #settingsBtn.menu-open, html.fab-auto-hide #settingsBtn.confi
 // 3. 修复版：打开添加网站弹窗 (隐藏删除按钮)
         function openAddBookmarkModal(categoryId) {
             state.editingBookmarkId = null;
+            state.iconChoiceTouched = false;
             
             const nameInput = document.getElementById('editBookmarkName');
             const urlInput = document.getElementById('editBookmarkUrl');
@@ -6074,7 +6072,9 @@ html.fab-auto-hide #settingsBtn.menu-open, html.fab-auto-hide #settingsBtn.confi
             }
             
             const selectedIcon = document.querySelector('.icon-option.selected');
-            const customIcon = selectedIcon ? (selectedIcon.dataset.icon || null) : (state.bookmarks.find(b=>b.id===state.editingBookmarkId)?.customIcon || null);
+            const previousBookmark = state.bookmarks.find(b=>b.id===state.editingBookmarkId);
+            const sameHost = previousBookmark && safeWebUrl(previousBookmark.url) !== '#' && safeWebUrl(finalUrl) !== '#' && new URL(previousBookmark.url).hostname === new URL(finalUrl).hostname;
+            const customIcon = state.iconChoiceTouched ? (selectedIcon?.dataset.icon || null) : (sameHost ? previousBookmark.customIcon || null : null);
             
             if (state.editingBookmarkId) {
                 const bookmark = state.bookmarks.find(b => b.id === state.editingBookmarkId);
@@ -6932,8 +6932,9 @@ window.deleteLink = function() {
         // V11: local/R2 cache first, then official website priority.
         const ICON_ENDPOINT = 'https://yujian-icons.xiuyusi001.workers.dev/favicon?domain=';
         const ICON_TTL = 90 * 86400000;
+        const ICON_DATA_VERSION = 12;
         const ICON_FAILURE_MIN = 3000;
-        const ICON_FAILURE_VERSION = 11;
+        const ICON_FAILURE_VERSION = 12;
         let iconLimit = 6, iconThrottleUntil = 0, iconSuccesses = 0;
         const ICON_FAILURE_MISSING = 300000;
         const iconFailCounts = new Map(), officialAttempts = new Map();
@@ -6993,7 +6994,7 @@ window.deleteLink = function() {
                 return {key:'custom:'+custom, src:custom, custom:true};
             }
             try { const u = new URL(div.dataset.iconUrl); if (!['http:','https:'].includes(u.protocol)) return null;
-                return {key:'host:'+u.hostname.toLowerCase(), src:ICON_ENDPOINT+encodeURIComponent(u.hostname.toLowerCase())+'&v=64', origin:u.origin};
+                return {key:'host:'+u.hostname.toLowerCase(), src:ICON_ENDPOINT+encodeURIComponent(u.hostname.toLowerCase())+'&v=65', origin:u.origin};
             } catch(e) { return null; }
         }
         async function validBlob(blob) {
@@ -7085,7 +7086,7 @@ window.deleteLink = function() {
                 if (!value && official && epoch===iconEpoch) value=await official;
                 if (!value && spec.custom && await decodeIcon(spec.src)) value = {src:spec.src,time:Date.now()};
                 if (epoch !== iconEpoch) return null;
-                if (value) { if(!spec.custom && ++iconSuccesses>=8) {iconLimit=Math.min(10,iconLimit+1);iconSuccesses=0;} iconMemory.set(spec.key,value); iconFailures.delete(spec.key); iconFailCounts.delete(spec.key); if(value.blob || value.official) await iconStore(spec.key,value); }
+                if (value) { value.version=ICON_DATA_VERSION; if(!spec.custom && ++iconSuccesses>=8) {iconLimit=Math.min(10,iconLimit+1);iconSuccesses=0;} iconMemory.set(spec.key,value); iconFailures.delete(spec.key); iconFailCounts.delete(spec.key); if(value.blob || value.official) await iconStore(spec.key,value); }
                 else {
                     const retryAt = Date.now()+delay;
                     iconFailures.set(spec.key,retryAt); iconFailCounts.set(spec.key,count+1);
@@ -7144,9 +7145,11 @@ window.deleteLink = function() {
                     delete div.dataset.iconStarted;
                     return;
                 }
+                div.dataset.iconCheckedAt = String(value.time || 0);
                 // Stale-while-revalidate: keep the displayed image until a replacement succeeds.
-                if(Date.now()-value.time>ICON_TTL && (iconFailures.get(spec.key)||0)<=Date.now()) {
-                    const fresh=await requestIcon(spec,epoch); if(current() && (!fresh || !await paintIcon(div,fresh,epoch,attempt))) { div.dataset.iconStatus='failed'; delete div.dataset.iconStarted; }
+                if(!spec.custom && (value.version!==ICON_DATA_VERSION || Date.now()-value.time>ICON_TTL) && (iconFailures.get(spec.key)||0)<=Date.now()) {
+                    div.dataset.iconStatus='loading';
+                    const fresh=await requestIcon(spec,epoch); if(current()) { if(fresh && await paintIcon(div,fresh,epoch,attempt)) div.dataset.iconCheckedAt=String(fresh.time); else { div.dataset.iconStatus='failed'; delete div.dataset.iconStarted; } }
                 }
             } catch(e) {
                 if(current()) { div.dataset.iconStatus='failed'; delete div.dataset.iconStarted; }
@@ -7155,7 +7158,9 @@ window.deleteLink = function() {
         function retryVisibleIcons(force=false) {
             if(!navigator.onLine || Date.now()<iconThrottleUntil) return;
             drainIcons();
-            document.querySelectorAll('.bookmarks-section.active [data-icon-status="failed"]').forEach(div => {
+            document.querySelectorAll('.bookmarks-section.active [data-icon-url]').forEach(div => {
+                const stale = div.dataset.iconStatus==='ready' && !iconSpec(div)?.custom && Date.now()-Number(div.dataset.iconCheckedAt||0)>ICON_TTL;
+                if(div.dataset.iconStatus!=='failed' && !stale) return;
                 const spec=iconSpec(div); if(!spec) return;
                 // Respect server cooldown even after reconnect.
                 if((iconFailures.get(spec.key)||0)>Date.now()) return;
@@ -7166,18 +7171,6 @@ window.deleteLink = function() {
         iconRetryTimer=setInterval(()=>{if(!document.hidden) retryVisibleIcons();},2000);
         document.addEventListener('visibilitychange',()=>{if(!document.hidden) retryVisibleIcons();});
         window.addEventListener('focus',()=>retryVisibleIcons());
-        async function refreshLocalIcons() {
-            const button=document.getElementById('refreshLocalIconsBtn'); if(button.disabled)return; button.disabled=true;
-            try {
-                iconEpoch++; iconThrottleUntil=0; iconLimit=6; iconSuccesses=0; drainIcons(); const pending=[...iconPending.values()];
-                iconMemory.clear(); iconFailures.clear(); iconFailCounts.clear(); officialAttempts.clear(); iconPending.clear();
-                await Promise.allSettled(pending);
-                await iconStore(null,undefined,true);
-                document.querySelectorAll('[data-icon-url]').forEach(div=>{clearTimeout(div._iconRetryTimer); delete div.dataset.iconStarted; delete div.dataset.iconFailCount; if(div.dataset.iconStatus !== 'ready') paintIconFallback(div);});
-                document.querySelectorAll('.bookmarks-section.active [data-icon-url]').forEach(loadBookmarkIcon);
-                alert('本地图标缓存已刷新。缺失图标将自动补查，服务端限流及短暂冷却仍有效。不会修改网站、账号或手动图标设置。');
-            } finally {button.disabled=false;}
-        }
         let zonesInstalled = false;
         let fabNear = false;
         function syncRightButtons() {

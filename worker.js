@@ -33,8 +33,34 @@ async function acquire(host,env){
 function status(state,seconds){return reply(state,state==='missing'?404:state==='pending'?202:503,{'Cache-Control':'no-store','X-Icon-Status':state,'Retry-After':String(seconds)});}
 function remaining(obj){return Math.max(0,Math.ceil((Number(obj?.customMetadata?.until||0)-Date.now())/1000));}
 async function mark(env,host,old,state,seconds,token){return env.ICONS.put(jobKey(host),crypto.randomUUID(),{onlyIf:new Headers(old?{'If-Match':old.httpEtag}:{'If-None-Match':'*'}),customMetadata:{state,until:String(Date.now()+seconds*1000),token}});}
+// Manual uploads take precedence; old extensionless objects remain compatible.
+const extensions=['.png','.ico','.webp','.jpg','.jpeg'];
+function iconKeys(host){
+ const hosts=[host]; if(host.startsWith('www.')&&validHost(host.slice(4)))hosts.push(host.slice(4));
+ return [...hosts.flatMap(h=>extensions.map(ext=>key(h)+ext)),...hosts.map(key)];
+}
+async function storedIcon(host,env){
+ // List by exact domain prefix, then select only known object keys (no arbitrary matches).
+ const candidates=iconKeys(host), prefixes=[key(host)];
+ if(host.startsWith('www.')&&validHost(host.slice(4)))prefixes.push(key(host.slice(4)));
+ const available=new Set();
+ await Promise.all(prefixes.map(async prefix=>{
+  let cursor; do {const page=await env.ICONS.list({prefix,limit:1000,...(cursor?{cursor}:{})});
+   for(const obj of page.objects)if(candidates.includes(obj.key))available.add(obj.key);
+   cursor=page.truncated?page.cursor:undefined;
+  }while(cursor);
+ }));
+ for(const name of candidates){
+  if(!available.has(name))continue;
+  const obj=await env.ICONS.get(name);if(!obj)continue;
+  if(!obj.size||obj.size>MAX){await obj.body?.cancel();continue;}
+  const body=new Uint8Array(await obj.arrayBuffer()),type=imageType(body);
+  if(type)return {body,type};
+ }
+ return null;
+}
 async function lookup(host,env){
- const old=await env.ICONS.get(key(host));if(old)return {old};
+ const old=await storedIcon(host,env);if(old)return {old};
  const job=await env.ICONS.head(jobKey(host));const seconds=remaining(job);if(seconds)return {state:job.customMetadata.state,seconds};return {job};
 }
 async function enqueue(host,env,job,ip){
@@ -46,10 +72,10 @@ async function enqueue(host,env,job,ip){
  return status('pending',2);
 }
 async function serve(host,request,env,ctx){
- const u=new URL(request.url);const cacheKey=new Request(u.origin+'/favicon?domain='+encodeURIComponent(host)+'&cacheVersion=3');const cache=caches.default;
+ const u=new URL(request.url);const cacheKey=new Request(u.origin+'/favicon?domain='+encodeURIComponent(host)+'&cacheVersion=4');const cache=caches.default;
  const hit=await cache.match(cacheKey);if(hit){const hh=new Headers(hit.headers);for(const [k,v] of Object.entries(H))hh.set(k,v);return new Response(hit.body,{status:hit.status,headers:hh});}
  const result=await lookup(host,env);
- if(result.old){const res=reply(result.old.body,200,{'Content-Type':result.old.httpMetadata?.contentType||'application/octet-stream','Cache-Control':'public, max-age=86400'});ctx.waitUntil(cache.put(cacheKey,res.clone()).catch(()=>{}));return res;}
+ if(result.old){const res=reply(result.old.body,200,{'Content-Type':result.old.type,'Cache-Control':'public, max-age=300'});ctx.waitUntil(cache.put(cacheKey,res.clone()).catch(()=>{}));return res;}
  if(u.searchParams.get('cacheOnly')==='1')return reply(null,204,{'Cache-Control':'no-store'});
  if(result.state)return status(result.state,result.state==='pending'?2:result.seconds);
  return enqueue(host,env,result.job,request.headers.get('CF-Connecting-IP')||'unknown');
@@ -68,7 +94,7 @@ export default {
   for(const msg of batch.messages){try{
    const {host,token}=msg.body||{};if(!validHost(host)||typeof token!=='string'){msg.ack();continue;}
    const job=await env.ICONS.head(jobKey(host));if(!job||job.customMetadata?.token!==token||job.customMetadata?.state!=='pending'){msg.ack();continue;}
-   if(await env.ICONS.head(key(host))){msg.ack();continue;}
+   if(await storedIcon(host,env)){msg.ack();continue;}
    const result=await acquire(host,env);
    if(result==='ready'){msg.ack();continue;}
    if(result==='temporary'&&msg.attempts<3){const delay=msg.attempts<=1?3:10;const lease=await mark(env,host,job,'pending',600,token);if(lease)msg.retry({delaySeconds:delay});else msg.ack();continue;}
