@@ -1,0 +1,33 @@
+
+name = "yujian-icons"
+main = "worker.js"
+compatibility_date = "2026-11-30"
+workers_dev = true
+keep_vars = true
+
+[observability]
+enabled = true
+
+[[r2_buckets]]
+binding = "ICONS"
+bucket_name = "yujian-icons"
+
+[[queues.producers]]
+binding = "ICON_QUEUE"
+queue = "yujian-icon-fetch"
+
+[[queues.consumers]]
+queue = "yujian-icon-fetch"
+max_batch_size = 5
+max_batch_timeout = 1
+max_retries = 3
+retry_delay = 30
+max_concurrency = 3
+
+[[ratelimits]]
+name = "ICON_RATE"
+namespace_id = "1001"
+
+[ratelimits.simple]
+limit = 100
+period = 60
